@@ -10,6 +10,8 @@
     "sync:certs": "node scripts/sync-certificates.mjs",
     "sync:brain": "node scripts/sync-brain.mjs",
     "sync:all": "npm run sync:resume && npm run sync:certs && npm run sync:brain",
+    "test": "node --test \"tests/**/*.test.cjs\"",
+    "typecheck": "tsc --noEmit",
     "predev": "npm run sync:all",
     "dev": "next dev",
     "prebuild": "npm run sync:all",

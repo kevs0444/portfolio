@@ -36,6 +36,7 @@ export async function answerWithGemini(
   systemPrompt: string,
   messages: ChatMessage[],
   signal?: AbortSignal,
+  options?: { temperature?: number; maxTokens?: number },
 ) {
   const model = configuredModel();
   const timeoutSignal = AbortSignal.timeout(20000);
@@ -49,7 +50,10 @@ export async function answerWithGemini(
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt }] },
         contents: normalizeConversation(messages),
-        generationConfig: { temperature: 0.2, maxOutputTokens: 1200 },
+        generationConfig: {
+          temperature: options?.temperature ?? 0.15,
+          maxOutputTokens: options?.maxTokens ?? 1200,
+        },
       }),
     });
   } catch (error) {

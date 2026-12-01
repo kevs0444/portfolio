@@ -1,0 +1,663 @@
+/* ==========================================================================
+   Shadcn New York Monochrome Tokens & Primitives Layer
+   Built directly on top of globals.css dark/light tokens (zero Tailwind).
+   ========================================================================== */
+
+:root,
+:root[data-theme="dark"] {
+  --ui-radius-sm: 6px;
+  --ui-radius-md: 10px;
+  --ui-radius-lg: 14px;
+  --ui-surface: var(--bg-panel);
+  --ui-surface-elevated: var(--bg-panel-strong);
+  --ui-border: color-mix(in srgb, var(--line) 88%, transparent);
+  --ui-border-strong: var(--line-strong);
+  --ui-ring: rgba(255, 255, 255, 0.42);
+  --ui-ring-offset: var(--bg);
+  --ui-skeleton-base: #151515;
+  --ui-skeleton-border: rgba(255, 255, 255, 0.08);
+  --ui-skeleton-sheen: rgba(255, 255, 255, 0.085);
+  --ui-backdrop: rgba(0, 0, 0, 0.74);
+  --ui-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --ui-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme="light"] {
+  --ui-radius-sm: 6px;
+  --ui-radius-md: 10px;
+  --ui-radius-lg: 14px;
+  --ui-surface: var(--bg-panel);
+  --ui-surface-elevated: var(--bg-panel-strong);
+  --ui-border: color-mix(in srgb, var(--line) 88%, transparent);
+  --ui-border-strong: var(--line-strong);
+  --ui-ring: rgba(0, 0, 0, 0.36);
+  --ui-ring-offset: var(--bg);
+  --ui-skeleton-base: #eaeaea;
+  --ui-skeleton-border: rgba(0, 0, 0, 0.07);
+  --ui-skeleton-sheen: rgba(255, 255, 255, 0.78);
+  --ui-backdrop: rgba(15, 15, 15, 0.44);
+  --ui-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --ui-shadow-md: 0 14px 34px rgba(0, 0, 0, 0.12);
+}
+
+/* Unified focus-visible ring across interactive primitives */
+:is(
+  .ui-btn,
+  .ui-badge-action,
+  .button,
+  .chip,
+  .assistant-chip,
+  .contact-chip,
+  .career-view-btn,
+  .project-scope-tabs button,
+  .icon-button
+):focus-visible {
+  outline: 2px solid var(--ui-ring);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Primitives: Button, Badge, Card, Separator
+   ========================================================================== */
+
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 38px;
+  padding: 0 0.95rem;
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--ui-border);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    opacity 160ms ease;
+}
+
+.ui-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ui-btn--default {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+  box-shadow: var(--ui-shadow-sm);
+}
+
+.ui-btn--default:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.ui-btn--secondary {
+  background: var(--ui-surface-elevated);
+  color: var(--text);
+  border-color: var(--ui-border);
+}
+
+.ui-btn--secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 10%, var(--ui-surface-elevated));
+  border-color: var(--ui-border-strong);
+}
+
+.ui-btn--outline {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--ui-border-strong);
+}
+
+.ui-btn--outline:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.ui-btn--ghost {
+  background: transparent;
+  color: var(--muted);
+  border-color: transparent;
+}
+
+.ui-btn--ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
+}
+
+.ui-btn--sm {
+  min-height: 32px;
+  padding: 0 0.72rem;
+  font-size: 0.78rem;
+}
+
+.ui-btn--icon {
+  min-height: 36px;
+  width: 36px;
+  padding: 0;
+}
+
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid var(--ui-border);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ui-badge--default {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+.ui-badge--secondary {
+  background: var(--ui-surface-elevated);
+  color: var(--text);
+  border-color: var(--ui-border);
+}
+
+.ui-badge--outline {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--ui-border-strong);
+}
+
+.ui-badge--live {
+  background: color-mix(in srgb, var(--text) 6%, var(--ui-surface));
+  color: var(--text);
+  border-color: var(--ui-border-strong);
+}
+
+.ui-card {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: var(--ui-shadow-sm);
+}
+
+.ui-separator {
+  flex-shrink: 0;
+  border: 0;
+  margin: 0;
+  background: var(--ui-border);
+}
+
+.ui-separator--horizontal {
+  width: 100%;
+  height: 1px;
+}
+
+.ui-separator--vertical {
+  width: 1px;
+  height: 100%;
+  align-self: stretch;
+}
+
+/* ==========================================================================
+   Skeleton Loading Primitives (Compositor-Only + Reduced-Motion Safe)
+   ========================================================================== */
+
+.ui-skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-skeleton-base);
+  box-shadow: inset 0 0 0 1px var(--ui-skeleton-border);
+}
+
+@keyframes uiSkeletonSweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--ui-skeleton-sheen) 50%,
+      transparent 100%
+    );
+    animation: uiSkeletonSweep 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ui-skeleton {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+}
+
+.ui-skeleton-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.ui-skeleton-text__line {
+  height: 0.78rem;
+  border-radius: 4px;
+}
+
+/* SkeletonImage container & overlay */
+.ui-skeleton-image {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.ui-skeleton-image--fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ui-skeleton-image__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 220ms ease;
+}
+
+.ui-skeleton-image[data-loaded="true"] .ui-skeleton-image__backdrop {
+  opacity: 0;
+}
+
+.ui-skeleton-image__img {
+  transition: opacity 220ms ease;
+}
+
+.ui-skeleton-image[data-loaded="false"] .ui-skeleton-image__img {
+  opacity: 0;
+}
+
+.ui-skeleton-image[data-loaded="true"] .ui-skeleton-image__img {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Real-Async Boundary Skeleton Layouts
+   ========================================================================== */
+
+/* 1. 3D Career Console Dynamic Fallback */
+.ui-skeleton-career-map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.15rem;
+  background:
+    linear-gradient(to right, var(--grid-line-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line-color) 1px, transparent 1px),
+    var(--ui-surface);
+  background-size: 32px 32px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  overflow: hidden;
+}
+
+.ui-skeleton-career-map__hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  z-index: 1;
+}
+
+.ui-skeleton-career-map__pill {
+  height: 1.5rem;
+  width: 9.5rem;
+  border-radius: 999px;
+}
+
+.ui-skeleton-career-map__meta {
+  height: 1.15rem;
+  width: 6.5rem;
+}
+
+.ui-skeleton-career-map__stage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(0.6rem, 2vw, 1.35rem);
+  padding: 1.5rem clamp(0.5rem, 3vw, 2.5rem) 0.75rem;
+}
+
+.ui-skeleton-career-map__pillar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.ui-skeleton-career-map__card {
+  width: 100%;
+  max-width: 5.5rem;
+  height: 3.1rem;
+  border-radius: var(--ui-radius-sm);
+}
+
+.ui-skeleton-career-map__bar {
+  width: 100%;
+  max-width: 3.5rem;
+  border-radius: 6px 6px 2px 2px;
+}
+
+.ui-skeleton-career-map__label {
+  width: 72%;
+  height: 0.65rem;
+}
+
+.ui-skeleton-career-map__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ui-border);
+}
+
+/* 2. Bop AI Assistant Response Skeleton */
+.ui-skeleton-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: 100%;
+  min-width: min(100%, 260px);
+}
+
+.ui-skeleton-chat__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* 3. LiveVisitors Inline Skeleton */
+.live-visitors__skeleton {
+  display: inline-block;
+  width: 4.5rem;
+  height: 0.72rem;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+.live-visitors__body-skeleton {
+  margin-top: 0.45rem;
+  margin-bottom: 0.35rem;
+}
+
+/* 4. Route-Level Loading Skeletons (app/loading.tsx & app/personal/loading.tsx) */
+.ui-skeleton-route {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  padding: 1rem clamp(1rem, 3vw, 2.25rem) 3rem;
+}
+
+.ui-skeleton-route__inner {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.ui-skeleton-route__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ui-border);
+  border-radius: 999px;
+  background: var(--ui-surface);
+}
+
+.ui-skeleton-route__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ui-skeleton-route__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.ui-skeleton-route__panel {
+  padding: 1.5rem;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ui-skeleton-route__kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ui-skeleton-route__kpi-card {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ui-skeleton-route__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr);
+  gap: 1.25rem;
+}
+
+@media (max-width: 880px) {
+  .ui-skeleton-route__nav {
+    display: none;
+  }
+
+  .ui-skeleton-route__hero,
+  .ui-skeleton-route__split {
+    grid-template-columns: 1fr;
+  }
+
+  .ui-skeleton-route__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
+   Native Top-Layer <dialog class="ui-dialog">
+   Follows modern-web-guidance: dialog + animate-to-from-top-layer + motion
+   ========================================================================== */
+
+dialog.ui-dialog {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(0.75rem, 2.5vw, 1.75rem);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.ui-dialog {
+    transform: scale(0.975) translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.ui-dialog,
+  dialog.ui-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+dialog.ui-dialog[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+dialog.ui-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.ui-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: transparent;
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+:is(dialog.ui-dialog[open]):where(:not([data-closing])) {
+  opacity: 1;
+}
+
+@starting-style {
+  :is(dialog.ui-dialog[open]):where(:not([data-closing])) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(dialog.ui-dialog[open]):where(:not([data-closing])) {
+    transform: scale(1) translateY(0);
+  }
+
+  @starting-style {
+    :is(dialog.ui-dialog[open]):where(:not([data-closing])) {
+      transform: scale(0.975) translateY(8px);
+    }
+  }
+}
+
+:is(dialog.ui-dialog[open]):where(:not([data-closing]))::backdrop {
+  background-color: var(--ui-backdrop);
+  backdrop-filter: blur(8px);
+}
+
+@starting-style {
+  :is(dialog.ui-dialog[open]):where(:not([data-closing]))::backdrop {
+    background-color: transparent;
+    backdrop-filter: blur(0px);
+  }
+}
+
+.ui-dialog__content {
+  display: contents;
+}
+
+.resume-preview-scroll .ui-skeleton-image {
+  width: min(100%, 920px);
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   Subtle Shadcn New York Monochrome Polish on Existing Surfaces
+   Preserves all Design-System.md layout and class contracts.
+   ========================================================================== */
+
+.panel {
+  border-color: var(--ui-border);
+  box-shadow: var(--ui-shadow-sm);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 220ms ease;
+}
+
+.project-scope-tabs,
+.career-view-switcher {
+  background: var(--ui-surface);
+  border-color: var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.project-scope-tabs button,
+.career-view-btn {
+  border-radius: calc(var(--ui-radius-md) - 3px);
+}
+
+.chip,
+.assistant-chip,
+.contact-chip {
+  border-color: var(--ui-border);
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.chip:hover,
+.assistant-chip:hover:not(:disabled),
+.contact-chip:hover {
+  border-color: var(--ui-border-strong);
+}
+
+.button {
+  border-radius: var(--ui-radius-sm);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease;
+}

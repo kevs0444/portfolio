@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import LiveVisitors, { VisitorPresenceProvider } from "./LiveVisitors";
 import { siteDescription, siteName, siteUrl } from "./site";
 import "./globals.css";
+import "./styles/ui-primitives.css";
 
 const themeBootScript = `(() => {
   try {

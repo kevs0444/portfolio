@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { Skeleton, SkeletonText } from "./components/ui/Skeleton";
 
 type Presence = { count: number; visitors: { name: string; you: boolean }[] };
 
@@ -41,13 +42,28 @@ export function VisitorPresenceProvider({ children }: { children: ReactNode }) {
 export default function LiveVisitors({ sidebar = false }: { sidebar?: boolean }) {
   const { presence, unavailable } = useContext(PresenceContext);
   const pathname = usePathname();
-  const label = presence ? `${presence.count} online` : unavailable ? "Status unavailable" : "Connecting…";
+  const connecting = !presence && !unavailable;
+  const label = presence ? `${presence.count} online` : unavailable ? "Status unavailable" : "Connecting...";
   return (
     <details className={`live-visitors${sidebar ? " live-visitors--sidebar" : pathname === "/" ? " live-visitors--home-floating" : ""}`}>
-      <summary aria-label={label} title={label}><span className={`live-visitors__dot${presence ? " is-connected" : ""}`} aria-hidden="true" /><span className="live-visitors__compact" aria-hidden="true">{presence ? presence.count : "—"}</span><span className="live-visitors__label">{label}</span></summary>
+      <summary aria-label={label} title={label} aria-busy={connecting || undefined}>
+        <span className={`live-visitors__dot${presence ? " is-connected" : ""}`} aria-hidden="true" />
+        <span className="live-visitors__compact" aria-hidden="true">{presence ? presence.count : "-"}</span>
+        {connecting ? (
+          <Skeleton className="live-visitors__skeleton" />
+        ) : (
+          <span className="live-visitors__label">{label}</span>
+        )}
+      </summary>
       <div className="live-visitors__body">
         <p>Active in the last minute · includes you.</p>
-        {presence ? <ul>{presence.visitors.map((visitor) => <li key={visitor.name}>{visitor.name}{visitor.you ? " (you)" : ""}</li>)}</ul> : <p>Live visitor information is currently unavailable.</p>}
+        {connecting ? (
+          <SkeletonText lines={2} className="live-visitors__body-skeleton" />
+        ) : presence ? (
+          <ul>{presence.visitors.map((visitor) => <li key={visitor.name}>{visitor.name}{visitor.you ? " (you)" : ""}</li>)}</ul>
+        ) : (
+          <p>Live visitor information is currently unavailable.</p>
+        )}
         {presence && presence.count > presence.visitors.length && <p>And {presence.count - presence.visitors.length} more.</p>}
         <small>Random nicknames, not real identities.</small>
       </div>

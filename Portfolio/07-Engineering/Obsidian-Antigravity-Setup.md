@@ -9,6 +9,9 @@ Your Obsidian vault (`Portfolio/`) lives directly inside the `d:\Dev\portfolio` 
 
 ## 1. Built-In Antigravity Integration (Active Now)
 - **Workspace Skill:** `.agents/skills/obsidian-second-brain/SKILL.md` is auto-discovered by Antigravity on every session. It instructs Antigravity to consult `[[00-Home]]`, triage `06-Inbox/`, log ADRs in `07-Engineering/ADRs/`, and run `npm run sync:all`.
+- **Mandatory Session Gate & Write-Back (`AGENTS.md`):** Always read `AGENTS.md` and scan `[[00-Home]]` + relevant notes/specs in `Portfolio/` first, start the first response with `[Rules Loaded: AGENTS.md | Vault Scanned: <notes read>]`, write back architectural/content changes or ADRs, and run `npm run sync:all`.
+- **SDD → TDD & Workspace Rules (`AGENTS.md`):** Use full `SDD → TDD` (vault spec first, then Red → Green → Refactor + no test gaming) for behavioral/API/AI/data changes and the lightweight build/test verification path for trivial copy, CSS spacing, or docs-only edits; prefer `agy-fast` batched MCP tools and `ponytail` full-mode code discipline.
+- **AI Agent Engineering Rules (`AGENTS.md` §5 & [[AI-Agent-Engineering-Playbook]]):** Progressive-disclosure rules covering code-vs-model boundaries, narrow validated tools, bounded loops, separated memory, deterministic gates, independent review, and eval/trace hygiene.
 - **Frontmatter Control for Bop AI:**
   - Set `bop_ai: true` and `bop_order: <number>` in any note's YAML frontmatter to include it in Bop AI's compiled knowledge base.
   - Set `bop_ai: false` (or omit it) for engineering docs, inbox notes, and MOCs that are only for you and Antigravity.
@@ -49,4 +52,4 @@ Because `Portfolio/` is already inside `d:\Dev\portfolio`, Antigravity can read 
 3. Ask Antigravity to triage your inbox and run `npm run sync:all`.
 4. Your portfolio UI, Obsidian graph, and Bop AI all stay synchronized in one pass.
 
-Related: [[00-Home]] | [[README|Inbox Guide]] | [[ADR-001-Obsidian-Second-Brain]]
+Related: [[00-Home]] | [[Design-System]] | [[AI-Agent-Engineering-Playbook]] | [[README|Inbox Guide]] | [[ADR-001-Obsidian-Second-Brain]]

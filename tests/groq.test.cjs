@@ -263,10 +263,13 @@ test('chat falls back to Gemini when Groq is rate-limited', async () => {
   const { POST } = loader()('app/api/chat/route.ts');
   const response = await POST(new Request('http://localhost/api/chat', {
     method: 'POST',
-    body: JSON.stringify({ messages: msg('What are Kevin’s skills?') }),
+    body: JSON.stringify({ messages: msg('How did Kevin automate SQL reporting?') }),
   }));
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { message: 'Gemini fallback answer.', source: 'gemini' });
+  const data = await response.json();
+  assert.equal(data.message, 'Gemini fallback answer.');
+  assert.equal(data.source, 'gemini');
+  assert.ok(Array.isArray(data.sources) && data.sources.length > 0);
 });
 
 test('chat works with Gemini as the only configured provider', async () => {
@@ -325,7 +328,10 @@ test('chat falls through Groq and Gemini to Cerebras', async () => {
     body: JSON.stringify({ messages: msg('What are Kevin’s data skills?') }),
   }));
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { message: 'Cerebras fallback answer.', source: 'cerebras' });
+  const data = await response.json();
+  assert.equal(data.message, 'Cerebras fallback answer.');
+  assert.equal(data.source, 'cerebras');
+  assert.ok(Array.isArray(data.sources) && data.sources.length > 0);
 });
 
 test('chat works with Cerebras as the only configured provider', async () => {
@@ -343,4 +349,85 @@ test('chat works with Cerebras as the only configured provider', async () => {
   }));
   assert.equal(response.status, 200);
   assert.equal((await response.json()).source, 'cerebras');
+});
+
+test('vault retrieval scores relevant notes, expands 1-hop wikilinks, and falls back to full vault for broad queries', () => {
+  const { getVaultNotes } = loader()('app/data/generated-knowledge.ts');
+  const { retrieveVaultContext } = loader()('app/lib/vault-retrieval.ts');
+  const notes = getVaultNotes('https://portfolio.example.test');
+
+  const focused = retrieveVaultContext(notes, msg('What did Kevin do at LUXASIA?'), 'portfolio');
+  assert.equal(focused.mode, 'hybrid');
+  assert.ok(focused.sources.includes('Luxasia Pte. Ltd & Leap Commerce'));
+  assert.ok(focused.sources.includes('Work Projects'));
+  assert.equal(focused.sourceLabel, 'Experience & Projects');
+  assert.match(focused.contextText, /Project accuracy and links:/);
+
+  const certs = retrieveVaultContext(notes, msg('What certifications does Kevin have from DataCamp?'), 'portfolio');
+  assert.match(certs.sourceLabel, /Certifications/);
+  assert.ok(certs.sources.some((title) => /DataCamp|Introduction to SQL|Data Visualization in Excel|Data Preparation in Excel|Introduction to Excel/i.test(title)));
+
+  const skills = retrieveVaultContext(notes, msg("What are Kevin's data analytics skills?"), 'portfolio');
+  assert.ok(skills.sources.includes('Technical Skills'));
+  assert.ok(!skills.sources.includes('Data Analytics Essentials'));
+  assert.ok(!skills.sources.includes('Data Visualization in Excel'));
+  assert.notEqual(skills.sourceLabel, 'His Certifications');
+
+  const greeting = retrieveVaultContext(notes, msg('Hello'), 'quick');
+  assert.deepEqual(greeting.sources, []);
+
+  const broad = retrieveVaultContext(notes, msg('Compare all of his internships and projects'), 'analysis');
+  assert.equal(broad.mode, 'full');
+  assert.equal(broad.sourceLabel, 'From His Portfolio');
+  assert.ok(broad.sources.length >= 1 && broad.sources.length <= 4);
+});
+
+test('bop-engine selects dynamic provider order by intent and filters to configured keys', () => {
+  const { selectProviderOrder } = loader()('app/lib/bop-engine.ts');
+  const allKeys = { gemini: 'g-key', groq: 'q-key', cerebras: 'c-key' };
+
+  assert.deepEqual(selectProviderOrder('portfolio', allKeys), ['gemini', 'groq', 'cerebras']);
+  assert.deepEqual(selectProviderOrder('analysis', allKeys), ['gemini', 'groq', 'cerebras']);
+  assert.deepEqual(selectProviderOrder('quick', allKeys), ['groq', 'cerebras', 'gemini']);
+  assert.deepEqual(selectProviderOrder('technical', allKeys), ['groq', 'gemini', 'cerebras']);
+  assert.deepEqual(selectProviderOrder('portfolio', { groq: 'q-key', cerebras: 'c-key' }), ['groq', 'cerebras']);
+});
+
+test('chat formatting voice-guard strips conversational filler openers and generic closings', () => {
+  const { normalizeChatResponse } = loader()('app/lib/chat-format.ts');
+  const raw = 'Certainly! Great question. Kevin automated reporting at Denso Ten using Python and Excel VBA. Hope that helps! Feel free to ask if you have more questions.';
+  assert.equal(
+    normalizeChatResponse(raw),
+    'Kevin automated reporting at Denso Ten using Python and Excel VBA.',
+  );
+  assert.equal(
+    normalizeChatResponse('Denso Ten internship ran from Feb 2026 to Apr 2026.'),
+    'Denso Ten internship ran from Feb 2026 to Apr 2026.',
+  );
+});
+
+test('chat routes portfolio queries to Gemini first when Gemini and Groq are configured', async () => {
+  process.env.GROQ_API_KEY = 'groq-test-key';
+  process.env.GEMINI_API_KEY = 'gemini-test-key';
+  const calls = [];
+  mock.method(global, 'fetch', async (url) => {
+    calls.push(url);
+    if (url.startsWith('https://generativelanguage.googleapis.com/')) {
+      return Response.json({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'Gemini primary answer.' }] } }] });
+    }
+    throw new Error('Unexpected URL');
+  });
+  const { POST } = loader()('app/api/chat/route.ts');
+  const response = await POST(new Request('http://localhost/api/chat', {
+    method: 'POST',
+    body: JSON.stringify({ messages: msg('What did Kevin build during his LUXASIA internship?') }),
+  }));
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.source, 'gemini');
+  assert.equal(data.message, 'Gemini primary answer.');
+  assert.ok(data.sources.includes('Luxasia Pte. Ltd & Leap Commerce'));
+  assert.equal(typeof data.sourceLabel, 'string');
+  assert.ok(data.sourceLabel.length > 0 && data.sourceLabel !== 'Vault');
+  assert.equal(calls.length, 1);
 });

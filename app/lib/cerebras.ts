@@ -53,6 +53,7 @@ export async function answerWithCerebras(
   systemPrompt: string,
   messages: ChatMessage[],
   signal?: AbortSignal,
+  options?: { temperature?: number; maxTokens?: number },
 ) {
   const available = await availableCerebrasModels(key, signal);
   const model = selectModel(available);
@@ -67,8 +68,8 @@ export async function answerWithCerebras(
     body: JSON.stringify({
       model,
       messages: [{ role: "system", content: systemPrompt }, ...messages],
-      temperature: 0.2,
-      max_completion_tokens: 1200,
+      temperature: options?.temperature ?? 0.15,
+      max_completion_tokens: options?.maxTokens ?? 1200,
     }),
   }, signal);
   if (!response.ok) throw new CerebrasError(response.status);

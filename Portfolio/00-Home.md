@@ -45,8 +45,12 @@ Welcome to the central Map of Content (MOC) for the **Mar Kevin P. Alcantara** p
 ### 07. Engineering & Antigravity Workflows
 - [[Architecture-Overview]] — Next.js App Router, Bop AI multi-provider pipeline, and sync scripts
 - [[Design-System]] — Strict zero-emoji, minimalist 1.8px SVG, Data Analytics Dashboard rules
+- [[AI-Agent-Engineering-Playbook]] — Model-agnostic playbook for reliable AI agent architecture, tools, graphs, loops, memory, guardrails, and evals
 - [[Obsidian-Antigravity-Setup]] — How to maximize Antigravity + Obsidian (Dataview, Templater, optional `mcp-obsidian`)
 - [[ADR-001-Obsidian-Second-Brain]] — Why `Portfolio/` is the unified source of truth
+- [[ADR-002-Unified-ThreeJS-Career-Console]] — Unified Three.js 3D Career Graph (default) ↔ Metro Manila Context Map
+- [[ADR-003-Bop-AI-Obsidian-Retrieval-and-Dynamic-Routing]] — Obsidian hybrid retrieval, Crisp AI Console voice, and dynamic multi-API routing
+- [[ADR-003-Shadcn-UI-Primitives-and-Skeleton-Loading]] — Zero-Tailwind shadcn monochrome primitives, native `<dialog>`, and real-async skeletons
 
 ### 99. Private (Gitignored)
 - Put personal drafts, salary notes, interview prep, or private scratchpads inside `99-Private/`. That folder is gitignored and never compiled into Bop AI or deployed to Vercel.

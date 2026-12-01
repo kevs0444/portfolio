@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { SkeletonImage } from "../components/ui";
 import { useOverlayFocus } from "../useOverlayFocus";
 import { usePortfolioTheme } from "../usePortfolioTheme";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -587,7 +588,7 @@ export default function PersonalPage() {
               {gear.map((item) => (
                 <article className="panel gear-showcase-card" key={item.name}>
                   <div className="gear-showcase-card__media">
-                    <Image className="gear-product-image" src={item.image} alt={item.imageAlt} fill sizes="(max-width: 720px) 100vw, (max-width: 1180px) 50vw, 440px" />
+                    <SkeletonImage className="gear-product-image" src={item.image} alt={item.imageAlt} fill sizes="(max-width: 720px) 100vw, (max-width: 1180px) 50vw, 440px" />
                   </div>
                   <div className="gear-showcase-card__copy">
                     <div className="gear-showcase-card__meta"><span>{item.category}</span><span>{item.variant}</span></div>
@@ -695,7 +696,7 @@ export default function PersonalPage() {
                       </div>
 
                       <div className="social-popout__media">
-                        <Image
+                        <SkeletonImage
                           src={channel.preview.media}
                           alt={channel.preview.mediaAlt}
                           fill

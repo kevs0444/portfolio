@@ -17,18 +17,16 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 
+import CareerMapSkeleton from "./components/CareerMapSkeleton";
+import { Badge, Dialog, SkeletonImage, SkeletonText } from "./components/ui";
 import type { CareerStageId } from "./data/metroManilaMapData";
 import { certifications } from "./data/generated-certificates";
 
 const CareerMap3D = dynamic(() => import("./components/CareerMap3D"), {
   ssr: false,
-  loading: () => (
-    <div className="career-map-embed career-map-embed--loading" aria-busy="true">
-      <span className="small-label">INITIALIZING 3D CAREER SCENE...</span>
-    </div>
-  ),
+  loading: () => <CareerMapSkeleton />,
 });
 
 type Theme = "light" | "dark";
@@ -109,6 +107,8 @@ type ContactItem = {
 type ChatMessage = {
   role: "assistant" | "user";
   content: string;
+  sources?: string[];
+  sourceLabel?: string;
 };
 
 type TimelineImagePreview = {
@@ -714,8 +714,33 @@ const introEase = [0.76, 0, 0.24, 1] as const;
 const initialAssistantMessage: ChatMessage = {
   role: "assistant",
   content:
-    "Hi, I'm Bop AI. I know Mar Kevin's work, projects, and experience, so feel free to ask what he's built, how he works with data, or what he could bring to your team. Where would you like to start?",
+    "Hi, I'm Bop AI. Ask me about Mar Kevin's experience, projects, certifications, skills, or how to reach him.",
 };
+
+function getChatLoadingLabel(prompt: string): string {
+  if (/\b(certif|badge|datacamp|cisco|credential|course)\b/i.test(prompt)) {
+    return "Checking his certifications...";
+  }
+  if (/\b(project|thesis|fovb|kilo|locker|curesecure|automation|automated|forecaster|build|built)\b/i.test(prompt)) {
+    return "Looking through his projects...";
+  }
+  if (/\b(experience|intern|luxasia|phoenix|denso|work|job|role|company|career)\b/i.test(prompt)) {
+    return "Checking his work experience...";
+  }
+  if (/\b(skill|sql|python|power bi|excel|vba|xgboost|tech|stack|tool|database)\b/i.test(prompt)) {
+    return "Reviewing his skills and tools...";
+  }
+  if (/\b(contact|email|phone|linkedin|github|hire|reach|available|availability|location|where)\b/i.test(prompt)) {
+    return "Pulling up his contact details...";
+  }
+  if (/\b(education|school|college|rtu|degree|gwa|graduate|graduated)\b/i.test(prompt)) {
+    return "Checking his education...";
+  }
+  if (/\b(gear|setup|laptop|keyboard|monitor|iphone|hardware)\b/i.test(prompt)) {
+    return "Checking his daily setup...";
+  }
+  return "Looking into that...";
+}
 
 export default function HomePage() {
   const [theme, setTheme] = usePortfolioTheme();
@@ -905,6 +930,7 @@ export default function HomePage() {
   const [chatInput, setChatInput] = useState("");
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([initialAssistantMessage]);
   const [chatLoading, setChatLoading] = useState(false);
+  const [chatLoadingLabel, setChatLoadingLabel] = useState("Looking into that...");
   const [suggestionsOpen, setSuggestionsOpen] = useState(true);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const assistantVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -1190,19 +1216,24 @@ export default function HomePage() {
 
     setChatMessages(conversation);
     setChatInput("");
+    setChatLoadingLabel(getChatLoadingLabel(trimmedContent));
     setChatLoading(true);
 
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: conversation }),
+        body: JSON.stringify({
+          messages: conversation.map(({ role, content: text }) => ({ role, content: text })),
+        }),
       });
 
       const data = await response.json().catch(() => null) as {
         error?: string;
         message?: string;
         requestId?: string;
+        sources?: string[];
+        sourceLabel?: string;
       } | null;
 
       if (!response.ok) {
@@ -1210,11 +1241,20 @@ export default function HomePage() {
         throw new Error(data?.requestId ? `${message} Error reference: ${data.requestId}.` : message);
       }
 
+      const sources = Array.isArray(data?.sources)
+        ? data.sources.filter((source): source is string => typeof source === "string" && source.trim().length > 0)
+        : undefined;
+      const sourceLabel = typeof data?.sourceLabel === "string" && data.sourceLabel.trim()
+        ? data.sourceLabel.trim()
+        : undefined;
+
       setChatMessages((current) => [
         ...current,
         {
           role: "assistant",
-          content: data?.message || "I couldn't put together a helpful answer just now. Please try that question again.",
+          content: data?.message || "I couldn't put together an answer right now. Please try again.",
+          ...(sources?.length ? { sources } : {}),
+          ...(sourceLabel ? { sourceLabel } : {}),
         },
       ]);
     } catch (error) {
@@ -1223,7 +1263,7 @@ export default function HomePage() {
         {
           role: "assistant",
           content:
-            error instanceof Error ? error.message : "I'm having trouble connecting right now. Please try again in a moment.",
+            error instanceof Error ? error.message : "Connection issue while reaching Bop AI. Please try again shortly.",
         },
       ]);
     } finally {
@@ -1898,7 +1938,7 @@ export default function HomePage() {
                                 })
                               }
                             >
-                              <Image
+                              <SkeletonImage
                                 src={proj.image}
                                 alt={proj.title}
                                 fill
@@ -1997,7 +2037,7 @@ export default function HomePage() {
                         })
                       }
                     >
-                      <Image
+                      <SkeletonImage
                         src={project.image}
                         alt={project.title}
                         fill
@@ -2266,7 +2306,7 @@ export default function HomePage() {
                         aria-label={isClone ? undefined : `View ${certificate.title} credential`}
                         onClick={() => setTimelinePreview({ title: certificate.title, label: certificate.issuer, image: certificate.image, credentialId: certificate.credentialId, credentialUrl: certificate.credentialUrl })}
                       >
-                        <Image src={certificate.image} alt={isClone ? "" : `${certificate.issuer} — ${certificate.title}`} fill sizes="(max-width: 520px) 86vw, (max-width: 880px) 78vw, 380px" />
+                        <SkeletonImage src={certificate.image} alt={isClone ? "" : `${certificate.issuer} — ${certificate.title}`} fill sizes="(max-width: 520px) 86vw, (max-width: 880px) 78vw, 380px" />
                         <span className="certification-preview__hint">View credential <ArrowIcon /></span>
                       </button>
                       <div className="certification-card__copy">
@@ -2343,11 +2383,10 @@ export default function HomePage() {
                     aria-label="Mar Kevin animated cartoon character working at desk"
                   >
                     <track
-                      kind="captions"
+                      kind="descriptions"
                       src="/assets/video/bop-ai-typing.vtt"
                       srcLang="en"
-                      label="English captions"
-                      default
+                      label="Video description"
                     />
                   </video>
                   <div className="assistant-video-screen__hud">
@@ -2406,21 +2445,40 @@ export default function HomePage() {
                           ),
                         )}
                       </div>
+                      {message.role === "assistant" && message.sources && message.sources.length > 0 ? (
+                        <div className="chat-sources" aria-label="Referenced portfolio topics">
+                          <span className="chat-sources__label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                              <path d="M14 3v5h5" />
+                            </svg>
+                            <span>{message.sourceLabel || "From His Portfolio"}</span>
+                          </span>
+                          <div className="chat-sources__list">
+                            {message.sources.map((source) => (
+                              <span key={source} className="chat-source-pill">
+                                {source}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ) : null}
                     </div>
                   ))}
 
                   {chatLoading ? (
-                    <div className="chat-bubble is-assistant is-loading chat-bubble--typing">
-                      <div className="chat-typing-body">
-                        <span className="chat-bubble__label">Bop AI</span>
-                        <div className="chat-thinking" aria-label="Assistant is thinking">
-                          <span className="chat-thinking__text">Thinking of an answer...</span>
-                          <span className="chat-thinking__dots" aria-hidden="true">
-                            <span />
-                            <span />
-                            <span />
-                          </span>
+                    <div
+                      className="chat-bubble is-assistant is-loading chat-bubble--typing"
+                      role="status"
+                      aria-busy="true"
+                      aria-label={chatLoadingLabel}
+                    >
+                      <div className="chat-typing-body ui-skeleton-chat">
+                        <div className="ui-skeleton-chat__status">
+                          <span className="telemetry-dot" aria-hidden="true" />
+                          <span>{chatLoadingLabel}</span>
                         </div>
+                        <SkeletonText lines={3} />
                       </div>
                     </div>
                   ) : null}
@@ -2663,108 +2721,104 @@ export default function HomePage() {
         </AnimatePresence>
 
         {/* ========================================================= */}
-        {/* MODALS */}
+        {/* MODALS (Native top-layer <dialog>)                        */}
         {/* ========================================================= */}
-        <AnimatePresence>
-          {/* Image Preview Modal */}
+        <Dialog
+          open={timelinePreview !== null}
+          onOpenChange={(open) => {
+            if (!open) setTimelinePreview(null);
+          }}
+          ariaLabel={timelinePreview ? `${timelinePreview.title} preview` : "Image preview"}
+        >
           {timelinePreview ? (
-            <ModalShell key="image-preview-modal-shell" onClose={() => setTimelinePreview(null)}>
-              <motion.div
-                className="panel image-preview-modal"
-                initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 20, scale: 0.98 }}
-                transition={{ duration: 0.3, ease: revealEase }}
-              >
-                <div className="image-preview-modal__header">
-                  <div style={{ paddingRight: '2rem' }}>
-                    <p className="small-label">{timelinePreview.label}</p>
-                    <h3 style={{ marginBottom: timelinePreview.credentialId ? '0.5rem' : '0' }}>{timelinePreview.title}</h3>
-                    {timelinePreview.credentialId && timelinePreview.credentialUrl && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
-                        <a href={timelinePreview.credentialUrl} target="_blank" rel="noreferrer" className="button button--ghost" style={{ minHeight: '32px', padding: '0 0.85rem', fontSize: '0.75rem', borderRadius: '6px' }}>
-                          <span>Verify Credential</span>
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="12" height="12"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" /></svg>
-                        </a>
-                        <p style={{ fontSize: '0.75rem', color: 'var(--muted)', margin: 0, fontFamily: 'monospace' }} title={timelinePreview.credentialId}>ID: {timelinePreview.credentialId}</p>
-                      </div>
-                    )}
-                  </div>
+            <div className="panel ui-card image-preview-modal">
+              <div className="image-preview-modal__header">
+                <div style={{ paddingRight: "2rem" }}>
+                  <p className="small-label">{timelinePreview.label}</p>
+                  <h3 style={{ marginBottom: timelinePreview.credentialId ? "0.5rem" : "0" }}>{timelinePreview.title}</h3>
+                  {timelinePreview.credentialId && timelinePreview.credentialUrl && (
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.5rem" }}>
+                      <a href={timelinePreview.credentialUrl} target="_blank" rel="noreferrer" className="ui-btn ui-btn--outline ui-btn--sm">
+                        <span>Verify Credential</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" width="12" height="12" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" /></svg>
+                      </a>
+                      <Badge variant="outline" title={timelinePreview.credentialId}>ID: {timelinePreview.credentialId}</Badge>
+                    </div>
+                  )}
+                </div>
 
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label="Close image preview"
+                  onClick={() => setTimelinePreview(null)}
+                >
+                  <CloseIcon />
+                </button>
+              </div>
+
+              <div className="image-preview-modal__media">
+                <SkeletonImage
+                  src={timelinePreview.image}
+                  alt={timelinePreview.title}
+                  fill
+                  sizes="(max-width: 980px) 94vw, 920px"
+                  className="image-preview-modal__image"
+                />
+              </div>
+            </div>
+          ) : null}
+        </Dialog>
+
+        <Dialog
+          open={resumeOpen}
+          onOpenChange={(open) => {
+            if (!open) setResumeOpen(false);
+          }}
+          ariaLabel="Mar Kevin P. Alcantara one-page resume preview"
+        >
+          {resumeOpen ? (
+            <div className="panel ui-card resume-modal">
+              <div className="resume-modal__header">
+                <div>
+                  <p className="small-label">One-Page Resume Preview</p>
+                  <h3>Mar Kevin P. Alcantara</h3>
+                </div>
+
+                <div className="resume-modal__actions">
+                  <a className="ui-btn ui-btn--outline ui-btn--sm" href="/assets/resume.pdf" target="_blank" rel="noreferrer">
+                    <span>Open in Tab</span>
+                    <ArrowIcon />
+                  </a>
+                  <a className="ui-btn ui-btn--default ui-btn--sm" href="/assets/resume.pdf" download>
+                    <span>Download PDF</span>
+                    <ArrowIcon />
+                  </a>
                   <button
                     type="button"
                     className="icon-button"
-                    aria-label="Close image preview"
-                    onClick={() => setTimelinePreview(null)}
+                    aria-label="Close resume preview"
+                    onClick={() => setResumeOpen(false)}
                   >
                     <CloseIcon />
                   </button>
                 </div>
+              </div>
 
-                <div className="image-preview-modal__media">
-                  <Image
-                    src={timelinePreview.image}
-                    alt={timelinePreview.title}
-                    fill
-                    sizes="(max-width: 980px) 94vw, 920px"
-                    className="image-preview-modal__image"
-                  />
-                </div>
-              </motion.div>
-            </ModalShell>
+              <div className="resume-preview-scroll" aria-label="Mar Kevin Alcantara one-page resume preview">
+                <SkeletonImage
+                  src="/assets/images/resume-preview.png"
+                  alt="Mar Kevin Alcantara one-page resume"
+                  width={1489}
+                  height={2106}
+                  sizes="(max-width: 900px) 96vw, 980px"
+                  className="resume-preview-page"
+                  priority
+                />
+              </div>
+            </div>
           ) : null}
-
-          {/* Resume Modal */}
-          {resumeOpen ? (
-            <ModalShell key="resume-modal-shell" onClose={() => setResumeOpen(false)}>
-              <motion.div
-                className="panel resume-modal"
-                initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 20, scale: 0.98 }}
-                transition={{ duration: 0.3, ease: revealEase }}
-              >
-                <div className="resume-modal__header">
-                  <div>
-                    <p className="small-label">One-Page Resume Preview</p>
-                    <h3>Mar Kevin P. Alcantara</h3>
-                  </div>
-
-                  <div className="resume-modal__actions">
-                    <a className="button button--ghost button--small" href="/assets/resume.pdf" target="_blank" rel="noreferrer">
-                      <span>Open in Tab</span>
-                      <ArrowIcon />
-                    </a>
-                    <a className="button button--ghost button--small" href="/assets/resume.pdf" download>
-                      <span>Download PDF</span>
-                      <ArrowIcon />
-                    </a>
-                    <button
-                      type="button"
-                      className="icon-button"
-                      aria-label="Close resume preview"
-                      onClick={() => setResumeOpen(false)}
-                    >
-                      <CloseIcon />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="resume-preview-scroll" aria-label="Mar Kevin Alcantara one-page resume preview">
-                  <Image
-                    src="/assets/images/resume-preview.png"
-                    alt="Mar Kevin Alcantara one-page resume"
-                    width={1489}
-                    height={2106}
-                    sizes="(max-width: 900px) 96vw, 980px"
-                    className="resume-preview-page"
-                    priority
-                  />
-                </div>
-              </motion.div>
-            </ModalShell>
-          ) : null}
-        </AnimatePresence>
+        </Dialog>
         </div>
       </div>
     </MotionConfig>
@@ -2792,26 +2846,6 @@ function FooterLink({ href, label, value, icon }: ContactItem) {
         <ArrowIcon />
       </span>
     </a>
-  );
-}
-
-function ModalShell({ children, onClose }: { children: ReactNode; onClose: () => void }) {
-  useOverlayFocus(true, ".modal-shell", onClose);
-  return (
-    <motion.div
-      className="modal-shell"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Portfolio preview"
-      tabIndex={-1}
-      onClick={onClose}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-    >
-      <div className="modal-shell-wrapper" onClick={(event) => event.stopPropagation()} style={{ width: "100%", display: "flex", justifyContent: "center" }}>{children}</div>
-    </motion.div>
   );
 }
 

@@ -102,9 +102,15 @@ export async function moderate(key: string, models: Set<string>, messages: ChatM
   throw new GroqError(502);
 }
 
-export async function answerQuestion(key: string, systemPrompt: string, messages: ChatMessage[], signal?: AbortSignal) {
+export async function answerQuestion(
+  key: string,
+  systemPrompt: string,
+  messages: ChatMessage[],
+  signal?: AbortSignal,
+  options?: { temperature?: number; maxTokens?: number; kind?: QuestionKind },
+) {
   const models = await availableModels(key, signal);
-  const kind = classifyQuestion(messages);
+  const kind = options?.kind ?? classifyQuestion(messages);
   const selected = selectModels(kind, models);
   if (!selected.length) throw new GroqError(502);
   if (process.env.GROQ_MODERATION === "true" && !await moderate(key, models, messages, signal)) return { blocked: true as const };
@@ -112,7 +118,7 @@ export async function answerQuestion(key: string, systemPrompt: string, messages
   for (const model of selected.slice(0, 2)) {
     try {
       const message = await completion(key, {
-        model, temperature: 0.2, max_completion_tokens: 2400,
+        model, temperature: options?.temperature ?? 0.15, max_completion_tokens: options?.maxTokens ?? 2400,
         ...(model.startsWith("openai/gpt-oss-") ? { include_reasoning: false, reasoning_effort: kind === "analysis" ? "medium" : "low" } : {}),
         messages: [{ role: "system", content: systemPrompt }, ...messages],
       }, signal);
