@@ -84,6 +84,13 @@ function formatIssuer(folderName) {
   return splitCamelOrTitle(folderName).replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
+const ANALYTICS_TITLE_PATTERN =
+  /\b(sql|excel|power\s*bi|tableau|analytics|visualization|data\s*prep|statistics|dashboard|bi)\b/i;
+
+function inferCategory(title) {
+  return ANALYTICS_TITLE_PATTERN.test(title) ? "Data Analytics" : "Programming & Engineering";
+}
+
 function normalizeDateParts(monthRaw, dayRaw, yearRaw) {
   const monthInfo = MONTHS[monthRaw.toUpperCase()];
   if (!monthInfo) return null;
@@ -231,6 +238,7 @@ function renderVaultNote(cert, bopOrder) {
     "type: certification",
     `title: ${yamlValue(cert.title)}`,
     `issuer: ${yamlValue(cert.issuer)}`,
+    `category: ${yamlValue(cert.category)}`,
     `completed: ${yamlValue(cert.completedDate || "")}`,
     `format: ${yamlValue(cert.format)}`,
     `detail: ${yamlValue(cert.detail)}`,
@@ -301,6 +309,7 @@ async function main() {
 
       const title = override.title || extracted.title || splitCamelOrTitle(cleanedStem);
       const issuer = override.issuer || defaultIssuer;
+      const category = override.category || inferCategory(title);
       const format =
         override.format ||
         extracted.format ||
@@ -340,6 +349,7 @@ async function main() {
         slug,
         title,
         issuer,
+        category,
         image: publicImagePath,
         detail,
         format,
@@ -371,6 +381,7 @@ export type CertificationItem = {
   slug: string;
   title: string;
   issuer: string;
+  category: string;
   image: string;
   detail: string;
   format: string;

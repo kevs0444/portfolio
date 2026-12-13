@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { copyFile, mkdir, stat } from "node:fs/promises";
+import { copyFile, mkdir, open, stat } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { promisify } from "node:util";
@@ -33,6 +33,17 @@ if (!(await fileExists(source))) {
 
 if (path.extname(source).toLowerCase() !== ".pdf") {
   throw new Error(`Resume source must be a PDF: ${source}`);
+}
+
+const handle = await open(source, "r");
+try {
+  const header = Buffer.alloc(5);
+  const { bytesRead } = await handle.read(header, 0, 5, 0);
+  if (bytesRead < 5 || header.toString("ascii") !== "%PDF-") {
+    throw new Error(`Resume source is not a valid PDF file (missing %PDF- header): ${source}`);
+  }
+} finally {
+  await handle.close();
 }
 
 await mkdir(path.dirname(target), { recursive: true });

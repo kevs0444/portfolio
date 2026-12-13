@@ -16,7 +16,8 @@
     "dev": "next dev",
     "prebuild": "npm run sync:all",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "prepare": "node -e \"const fs=require('fs'),cp=require('child_process');if(fs.existsSync('.git'))cp.execFileSync('git',['config','core.hooksPath','.githooks'],{stdio:'inherit'})\""
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

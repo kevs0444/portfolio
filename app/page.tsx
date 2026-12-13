@@ -23,6 +23,7 @@ import CareerMapSkeleton from "./components/CareerMapSkeleton";
 import { Badge, Dialog, SkeletonImage, SkeletonText } from "./components/ui";
 import type { CareerStageId } from "./data/metroManilaMapData";
 import { certifications } from "./data/generated-certificates";
+import { getIssuerMarkKey, groupCertificationsByCategory } from "./lib/certifications";
 
 const CareerMap3D = dynamic(() => import("./components/CareerMap3D"), {
   ssr: false,
@@ -87,6 +88,8 @@ type ProjectItem = {
   highlights: string[];
   tools: string[];
   href?: string;
+  external?: boolean;
+  ctaLabel?: string;
 };
 
 type GearItem = {
@@ -131,12 +134,12 @@ const navItems = [
 ];
 
 const identityItems = [
-  "Current Data Analyst Intern @ LUXASIA",
-  "Automating Repetitive Reporting Work",
+  "Actively Seeking Full-Time Data Analyst Roles",
+  "SQL, Python & Power BI in Real Workflows",
+  "Automating Repetitive Reporting & ETL Work",
+  "Applying AI & Software Dev to Data Problems",
   "Cleaning & Validating Business Data",
   "Building Dashboards Stakeholders Can Use",
-  "SQL, Python & Power BI in Real Workflows",
-  "Curious, Adaptable & Eager to Learn",
 ];
 
 const kpiMetrics = [
@@ -280,7 +283,7 @@ const careerBars: CareerBar[] = [
   {
     id: "luxasia",
     year: "LUXASIA",
-    period: "Jul 2026 – Present",
+    period: "Jul 2026 – Dec 2026",
     stage: "Data Analyst Intern",
     title: "Luxasia Pte. Ltd & Leap Commerce",
     role: "Data Analyst Intern",
@@ -290,10 +293,10 @@ const careerBars: CareerBar[] = [
     image: "/assets/images/career/luxasia-internship.jpg",
     imageLabel: "Kevin at LUXASIA & LEAP Commerce office",
     imagePosition: "center 30%",
-    metricBadge: "Active Role: Commercial Data & BI",
-    status: "current",
+    metricBadge: "Commercial Data & BI Automation",
+    status: "completed",
     summary:
-      "Driving e-commerce data analytics for regional brands across the Philippines and Thailand using SQL, Python, and Power BI.",
+      "Drove e-commerce data analytics for regional brands across the Philippines and Thailand using SQL, Python, and Power BI.",
     highlights: [
       "Retrieved, validated, and analyzed Shopee and Lazada e-commerce data for regional brands across the Philippines and Thailand using SQL and Python, ensuring data accuracy and supporting reliable business reporting.",
       "Developed an all-in-one web application that automated data extraction, file renaming, data consolidation, and data validation, streamlining ETL workflows and significantly reducing manual processing.",
@@ -304,7 +307,7 @@ const careerBars: CareerBar[] = [
       {
         title: "Workstation & Regional Data Environment",
         role: "Data Analyst Intern",
-        range: "Jul 2026 – Present",
+        range: "Jul 2026 – Dec 2026",
         image: "/assets/images/career/luxasia-commerce.png",
         imageLabel: "LUXASIA ThinkPad workstation, employee badge, and regional brand operations setup",
         imagePosition: "center center",
@@ -316,19 +319,20 @@ const careerBars: CareerBar[] = [
   },
   {
     id: "full-time-target",
-    year: "Full-Time Target",
-    period: "Future",
-    stage: "Full-Time Data Role",
+    year: "Open to Work",
+    period: "Now — Actively Seeking",
+    stage: "Actively Seeking Full-Time Role",
     title: "Full-Time Data Professional",
     role: "Data Analyst / Data Scientist",
-    organization: "Future Employer",
+    organization: "Open to Full-Time Opportunities",
     location: "Open to Opportunities",
     pillarHeight: 96,
     image: "/assets/images/career/full-time-job-icon-3d.png",
     imageLabel: "3D briefcase and analytics job icon",
-    metricBadge: "Ready to Contribute & Grow",
+    metricBadge: "Actively Seeking Full-Time Role",
+    status: "current",
     summary:
-      "My next goal is a full-time data role where I can contribute reliable analysis and automation, learn from an experienced team, and steadily take on larger business problems.",
+      "Wrapping up my LUXASIA internship and actively looking for a full-time data role where I can contribute reliable analysis, reporting automation, and dashboards from day one.",
     highlights: [
       "Ready to apply hands-on experience from three data internships and practical college projects.",
       "Can support data preparation, recurring reporting, workflow automation, dashboards, and clear stakeholder updates.",
@@ -342,11 +346,12 @@ const careerStory = [
   "I started with computer engineering at RTU, turning classroom ideas into working systems through projects in health monitoring, automation, and data.",
   "At Denso Ten, I brought that foundation into manufacturing—automating reports with Python and VBA and reducing a 10-minute task to 2–3 minutes.",
   "At Phoenix Petroleum, I moved deeper into data science, building demand forecasts and cutting daily report preparation from 30 minutes to 5.",
-  "Now at LUXASIA, I work with regional e-commerce data, connecting SQL, Python automation, and Power BI to support clearer business reporting.",
-  "Next, I’m working toward a full-time data role where I can build on these experiences, contribute to a team, and keep learning. This is my goal, not a current position.",
+  "At LUXASIA, I worked with regional e-commerce data across the Philippines and Thailand, connecting SQL, Python automation, and Power BI to support clearer business reporting.",
+  "Now, as I wrap up my LUXASIA internship, I’m actively seeking a full-time data analyst or data science role where I can contribute to a team and keep growing.",
 ];
 
 const projectsData: ProjectItem[] = [
+  // shortcut: AI-generated concept dashboard visuals for work projects; replace with user's Power BI, heatmap, and automation screenshots when provided.
   {
     id: "proj-luxasia-automation",
     scope: "work",
@@ -354,10 +359,9 @@ const projectsData: ProjectItem[] = [
     subtitle: "Extraction, Validation, Consolidation & BI Reporting",
     category: "Analytics Automation",
     role: "Data Analyst Intern at LUXASIA",
-    period: "Jul 2026 – Present",
-    image: "/assets/images/career/luxasia-internship.jpg",
-    imageLabel: "Kevin at the LUXASIA and LEAP Commerce office",
-    imagePosition: "center 36%",
+    period: "Jul 2026 – Dec 2026",
+    image: "/assets/images/projects/luxasia-ecommerce-automation.png",
+    imageLabel: "Concept BI & ETL automation dashboard preview for Regional E-Commerce Data Automation",
     impactMetric: "Automated Multi-Step ETL",
     summary:
       "Streamlined regional marketplace reporting by combining data extraction, file preparation, consolidation, validation, and dashboard-ready outputs in one workflow.",
@@ -376,8 +380,8 @@ const projectsData: ProjectItem[] = [
     category: "Reporting Automation",
     role: "Data Analyst Intern at Denso Ten",
     period: "Feb 2026 – Apr 2026",
-    image: "/assets/images/career/denso-analytics.png",
-    imageLabel: "Kevin at Denso Ten Solutions Philippines",
+    image: "/assets/images/projects/denso-engineering-reporting.png",
+    imageLabel: "Concept defect tracking & Power BI reporting dashboard preview for Engineering Reporting Automation",
     impactMetric: "75–80% Less Reporting Time",
     summary:
       "Improved engineering reporting through automated extraction, structured defect data, and interactive dashboards for operational monitoring.",
@@ -416,8 +420,8 @@ const projectsData: ProjectItem[] = [
     category: "Data Science & Forecasting",
     role: "Data Scientist (Phoenix Petroleum)",
     period: "Jun 2026 – Jul 2026",
-    image: "/assets/images/career/phoenix-forecasting.png",
-    imageLabel: "Kevin at Phoenix Petroleum Philippines",
+    image: "/assets/images/projects/phoenix-demand-forecaster.png",
+    imageLabel: "Concept XGBoost demand forecast & heatmap dashboard preview for Canister Product Demand Forecaster",
     impactMetric: "83% Time Reduction (30m → 5m)",
     summary:
       "Built automated ETL workflows from SQL warehouse data and XGBoost forecasts to support inventory planning and recurring reporting.",
@@ -469,88 +473,76 @@ const projectsData: ProjectItem[] = [
     tools: ["C#", "WinForms", "MySQL", "Inventory Data", "RBAC"],
   },
   {
-    id: "proj-sql-practice",
+    id: "proj-fincommand",
     scope: "personal",
-    title: "SQL Practice Lab",
-    subtitle: "Queries, Joins, CTEs & Data Validation",
-    category: "Active Practice",
-    role: "Independent Learning",
-    period: "Ongoing",
-    image: "/assets/images/projects/sql-practice-lab.svg",
-    imageLabel: "SQL query practice workspace",
-    impactMetric: "Strengthening Query Fluency",
-    summary:
-      "A focused practice space for solving realistic data questions with joins, aggregations, CTEs, window functions, and validation checks.",
-    highlights: [
-      "Practice business-focused query patterns.",
-      "Review results for completeness and accuracy.",
-      "Document reusable approaches and lessons learned.",
-    ],
-    tools: ["SQL", "MySQL", "Data Validation", "CTEs", "Window Functions"],
-    href: "/personal#learning",
-  },
-  {
-    id: "proj-python-practice",
-    scope: "personal",
-    title: "Python Data Practice",
-    subtitle: "Cleaning, Analysis & Small Automations",
-    category: "Active Practice",
-    role: "Independent Learning",
-    period: "Ongoing",
-    image: "/assets/images/projects/python-practice-lab.svg",
-    imageLabel: "Python data practice workspace",
-    impactMetric: "Building Repeatable Workflows",
-    summary:
-      "Short exercises that turn raw files into clean, analysis-ready data while reinforcing readable Python and practical automation habits.",
-    highlights: [
-      "Clean and reshape tabular datasets.",
-      "Automate repeatable file-based tasks.",
-      "Build clear summaries and visual checks.",
-    ],
-    tools: ["Python", "Pandas", "Automation", "Data Cleaning", "Jupyter"],
-    href: "/personal#learning",
-  },
-  {
-    id: "proj-excel-practice",
-    scope: "personal",
-    title: "Excel Analytics Practice",
-    subtitle: "Formulas, Lookups, Pivots & Reporting",
-    category: "Active Practice",
-    role: "Independent Learning",
-    period: "Ongoing",
-    image: "/assets/images/projects/excel-practice-lab.svg",
-    imageLabel: "Excel analytics practice workspace",
-    impactMetric: "Sharpening Reporting Fundamentals",
-    summary:
-      "Hands-on spreadsheet exercises for faster analysis, reliable checks, concise reporting, and stronger day-to-day Excel fluency.",
-    highlights: [
-      "Practice formulas, lookups, and pivot tables.",
-      "Create readable KPI summaries.",
-      "Add checks that reduce reporting errors.",
-    ],
-    tools: ["Excel", "Pivot Tables", "XLOOKUP", "Data Cleaning", "Reporting"],
-    href: "/personal#learning",
-  },
-  {
-    id: "proj-keyboard-speed-test",
-    scope: "personal",
-    title: "Keyboard Speed Test",
-    subtitle: "A Lightweight WPM & Accuracy Challenge",
-    category: "Interactive Build",
-    role: "Personal Web Project",
+    title: "FinCommand",
+    subtitle: "Personal Financial & Cash Flow Command Center",
+    category: "Live Web App",
+    role: "Full-Stack Developer",
     period: "2026",
-    image: "/assets/images/projects/keyboard-speed-test.svg",
-    imageLabel: "Keyboard speed test interface",
-    impactMetric: "Live WPM + Accuracy",
+    image: "/assets/images/projects/fincommand-preview.png",
+    imageLabel: "FinCommand cash flow and multi-wallet dashboard preview",
+    imagePosition: "center",
+    impactMetric: "Integer-Centavo Cash Flow",
     summary:
-      "An interactive one-minute typing challenge that tracks words per minute and accuracy while making daily keyboard practice more measurable.",
+      "Full-stack personal finance and multi-month cash flow web app built with Next.js 16, Supabase Postgres RLS, multi-wallet tracking, PayLater installment splitting, and Argon2id auth.",
     highlights: [
-      "Calculates live typing speed.",
-      "Tracks character-level accuracy.",
-      "Supports quick restart-and-improve sessions.",
+      "Models open-ended cash flow projections in BIGINT centavos with zero float drift.",
+      "Tracks multi-bank PH wallets, credit statement cutoffs, and installment splits.",
+      "Enforces Supabase Row-Level Security with Argon2id SSR cookie authentication.",
     ],
-    tools: ["Next.js", "React", "TypeScript", "UI State", "Accessibility"],
-    href: "/personal#speed-test",
+    tools: ["Next.js 16", "TypeScript", "Supabase", "Recharts", "Tailwind CSS"],
+    href: "https://financial-app-ph.vercel.app",
+    external: true,
+    ctaLabel: "Open live app",
+  },
+  {
+    id: "proj-pa-hire-po",
+    scope: "personal",
+    title: "Pa-Hire Po",
+    subtitle: "Multi-Board Job Finder & AI Resume Studio",
+    category: "Live Web App",
+    role: "Full-Stack & AI Developer",
+    period: "2026",
+    image: "/assets/images/projects/pa-hire-po-preview.png",
+    imageLabel: "Pa-Hire Po multi-board job finder and AI Resume Studio preview",
+    imagePosition: "center",
+    impactMetric: "3-Board Scraper + AI CV",
+    summary:
+      "Hybrid web and Electron career utility aggregating LinkedIn, JobStreet, and Indeed listings with market skill analytics and Gemini-powered ATS resume tailoring.",
+    highlights: [
+      "Runs a 3-board concurrent scraper across LinkedIn, JobStreet, and Indeed.",
+      "Compares live job skill requirements against the active profile with 1-click rescoring.",
+      "Tailors A4/Letter/Legal ATS resumes with Gemini AI and side-by-side diff previews.",
+    ],
+    tools: ["Next.js 16", "TypeScript", "Electron", "Gemini API", "Tailwind CSS"],
+    href: "https://pa-hire-po.vercel.app",
+    external: true,
+    ctaLabel: "Open live app",
+  },
+  {
+    id: "proj-tinig-studio",
+    scope: "personal",
+    title: "Tinig Studio",
+    subtitle: "Filipino MP3 Voice Creator & SRT Studio",
+    category: "Live Web App",
+    role: "Full-Stack & AI Developer",
+    period: "2026",
+    image: "/assets/images/projects/tinig-studio-preview.png",
+    imageLabel: "Tinig Studio Filipino TTS voice and waveform console preview",
+    imagePosition: "center",
+    impactMetric: "Dual-Engine Filipino TTS",
+    summary:
+      "Passcode-protected web voice studio built for SYSTEM SHAPERS narration workflows, pairing Gemini TTS and ElevenLabs with beat auditions, MP3/WAV export, and synced SRT captions.",
+    highlights: [
+      "Switches between Gemini TTS and ElevenLabs with Filipino cadence and mic warmth presets.",
+      "Splits scripts into timed beats with live waveform scrubbing before full generation.",
+      "Exports 128 kbps MP3, client-side WAV, and auto-timed SRT caption cues.",
+    ],
+    tools: ["Next.js 16", "TypeScript", "Gemini TTS", "ElevenLabs", "Web Audio"],
+    href: "https://tinigstudio.vercel.app",
+    external: true,
+    ctaLabel: "Open live app",
   },
 ];
 
@@ -702,7 +694,7 @@ const topicPresets = [
 const quickQuestions = [
   "What can Mar Kevin offer a data team?",
   "How has he automated repetitive reporting work?",
-  "What is his current role at LUXASIA?",
+  "What full-time data roles is he looking for?",
   "What are his strongest SQL, Power BI, and Python skills?",
   "Which work and college projects should I review?",
   "Why is the portfolio assistant called Bop AI?",
@@ -766,136 +758,7 @@ export default function HomePage() {
   const careerInView = useInView(careerSectionRef, { amount: 0.2 });
   const [careerStoryPlaying, setCareerStoryPlaying] = useState(false);
   const careerStoryIndex = careerBars.findIndex((bar) => bar.id === activeBarId);
-
-  const certSectionRef = useRef<HTMLElement>(null);
-  const certsInView = useInView(certSectionRef, { amount: 0.15 });
-  const certTrackRef = useRef<HTMLDivElement>(null);
-  const [activeCertIndex, setActiveCertIndex] = useState(0);
-  const [certPausedByUser, setCertPausedByUser] = useState(false);
-  const [canScrollCertPrev, setCanScrollCertPrev] = useState(false);
-  const [canScrollCertNext, setCanScrollCertNext] = useState(certifications.length > 1);
-  const certInteractingRef = useRef(false);
-  const certResumeAtRef = useRef(0);
-  const activeCertIndexRef = useRef(0);
-  const canScrollCertPrevRef = useRef(false);
-  const canScrollCertNextRef = useRef(certifications.length > 1);
-
-  const loopedCertifications = certifications.length > 1 ? [...certifications, ...certifications] : certifications;
-
-  const updateCertScrollState = () => {
-    const track = certTrackRef.current;
-    if (!track) return;
-    const { scrollLeft, scrollWidth, clientWidth } = track;
-    const isScrollable = scrollWidth > clientWidth + 8;
-    const isLooped = certifications.length > 1 && isScrollable;
-    const nextPrev = isLooped || scrollLeft > 8;
-    const nextNext = isLooped || scrollLeft < Math.max(0, scrollWidth - clientWidth) - 8;
-
-    if (nextPrev !== canScrollCertPrevRef.current) {
-      canScrollCertPrevRef.current = nextPrev;
-      setCanScrollCertPrev(nextPrev);
-    }
-    if (nextNext !== canScrollCertNextRef.current) {
-      canScrollCertNextRef.current = nextNext;
-      setCanScrollCertNext(nextNext);
-    }
-
-    const cards = Array.from(track.querySelectorAll<HTMLElement>(".certification-card"));
-    if (cards.length === 0 || certifications.length === 0) return;
-
-    const halfWidth = certifications.length > 1 ? scrollWidth / 2 : 0;
-    const normalizedLeft = halfWidth > 0 ? scrollLeft % halfWidth : scrollLeft;
-    const baseCards = cards.slice(0, certifications.length);
-
-    let closestIdx = 0;
-    let minDiff = Number.POSITIVE_INFINITY;
-    baseCards.forEach((card, idx) => {
-      const diff = Math.abs(card.offsetLeft - normalizedLeft);
-      if (diff < minDiff) {
-        minDiff = diff;
-        closestIdx = idx;
-      }
-    });
-
-    if (closestIdx !== activeCertIndexRef.current) {
-      activeCertIndexRef.current = closestIdx;
-      setActiveCertIndex(closestIdx);
-    }
-  };
-
-  useEffect(() => {
-    updateCertScrollState();
-    window.addEventListener("resize", updateCertScrollState, { passive: true });
-    return () => window.removeEventListener("resize", updateCertScrollState);
-  }, []);
-
-  useEffect(() => {
-    if (!certsInView || shouldReduceMotion || certPausedByUser || timelinePreview || certifications.length <= 1) {
-      return;
-    }
-
-    let rafId = 0;
-    let lastTime = performance.now();
-    let carry = 0;
-    let expectedScrollLeft = certTrackRef.current?.scrollLeft ?? 0;
-
-    const step = (now: number) => {
-      const deltaMs = Math.min(50, Math.max(0, now - lastTime));
-      lastTime = now;
-      const track = certTrackRef.current;
-
-      if (track && !certInteractingRef.current && Date.now() >= certResumeAtRef.current) {
-        const halfWidth = track.scrollWidth / 2;
-        if (halfWidth > track.clientWidth) {
-          if (Math.abs(track.scrollLeft - expectedScrollLeft) > 2) {
-            carry = 0;
-            expectedScrollLeft = track.scrollLeft;
-          }
-          carry += (deltaMs / 1000) * 38;
-          const whole = Math.trunc(carry);
-          if (whole >= 1) {
-            let nextLeft = track.scrollLeft + whole;
-            if (nextLeft >= halfWidth) {
-              nextLeft -= halfWidth;
-            }
-            track.scrollLeft = nextLeft;
-            expectedScrollLeft = track.scrollLeft;
-            carry -= whole;
-          }
-        }
-      } else if (track) {
-        expectedScrollLeft = track.scrollLeft;
-        carry = 0;
-      }
-
-      rafId = window.requestAnimationFrame(step);
-    };
-
-    rafId = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [certsInView, shouldReduceMotion, certPausedByUser, timelinePreview]);
-
-  const scrollCertificates = (direction: -1 | 1) => {
-    const track = certTrackRef.current;
-    if (!track) return;
-    certResumeAtRef.current = Date.now() + 2500;
-    const firstCard = track.querySelector<HTMLElement>(".certification-card");
-    const styles = window.getComputedStyle(track);
-    const gap = Number.parseFloat(styles.columnGap || styles.gap || "20") || 20;
-    const step = (firstCard ? firstCard.getBoundingClientRect().width : track.clientWidth * 0.8) + gap;
-    const halfWidth = certifications.length > 1 ? track.scrollWidth / 2 : 0;
-
-    if (direction === -1 && halfWidth > 0 && track.scrollLeft < step) {
-      track.scrollLeft += halfWidth;
-    } else if (direction === 1 && halfWidth > 0 && track.scrollLeft >= halfWidth) {
-      track.scrollLeft -= halfWidth;
-    }
-
-    track.scrollBy({
-      left: direction * step,
-      behavior: shouldReduceMotion ? "auto" : "smooth",
-    });
-  };
+  const certificationGroups = groupCertificationsByCategory(certifications);
 
   // Idle-only auto-switch between 3D Context Map and 3D Career Graph; strictly paused during active use
   useEffect(() => {
@@ -1570,7 +1433,7 @@ export default function HomePage() {
               <div className="hero-copy">
                 <div className="dashboard-pill">
                   <span className="status-indicator live" />
-                  <span>DATA ANALYST // EXECUTIVE SUMMARY</span>
+                  <span>DATA ANALYST // AUTOMATION, AI &amp; SOFTWARE DEV</span>
                 </div>
 
                 <h1 className="hero-name">
@@ -1598,7 +1461,7 @@ export default function HomePage() {
                 </div>
 
                 <p className="hero-lead">
-                  Data Analyst and Computer Engineering graduate with hands-on experience improving reporting across <strong>e-commerce, energy, and manufacturing</strong>. I use <strong>SQL, Python, Power BI, and automation</strong> to clean and validate data, reduce repetitive work, build useful dashboards, and help teams make clearer decisions. I bring a practical foundation, an adaptable mindset, and a strong drive to keep learning.
+                  Data Analyst and Computer Engineering graduate with hands-on experience improving reporting across <strong>e-commerce, energy, and manufacturing</strong>. My core focus is using <strong>SQL, Python, and Power BI</strong> to clean data, build reliable dashboards, and support clearer business decisions — while also bringing <strong>automation, AI, and software development</strong> skills to build internal web apps, ML forecasting, and workflow tools.
                 </p>
 
                 <div className="hero-actions">
@@ -1673,7 +1536,7 @@ export default function HomePage() {
                     </div>
                     <div className="portrait-badge">
                       <span className="status-dot" />
-                      <span>Current: LUXASIA Data Analyst Intern</span>
+                      <span>Open to Work: Full-Time Data Analyst Roles</span>
                     </div>
                   </div>
 
@@ -1684,7 +1547,7 @@ export default function HomePage() {
                     </div>
                     <h2>Improving reporting, data quality, and business decisions.</h2>
                     <p>
-                      Across three data internships, I have supported teams by organizing business data, automating manual processes, building dashboards, and communicating insights stakeholders can act on.
+                      Across three data internships, I have supported teams by organizing business data, automating manual processes, building Power BI dashboards, and applying AI and software development to turn repetitive workflows into reliable tools.
                     </p>
                     <div className="tech-chip-grid">
                       <span><TechIcon name="Python" /> Python</span>
@@ -1693,6 +1556,8 @@ export default function HomePage() {
                       <span><TechIcon name="XGBoost" /> XGBoost</span>
                       <span><TechIcon name="ETL Pipelines" /> ETL Pipelines</span>
                       <span><TechIcon name="Excel VBA" /> Excel VBA</span>
+                      <span><TechIcon name="AI & LLMs" /> AI &amp; LLMs</span>
+                      <span><TechIcon name="Web Apps" /> Web Apps</span>
                     </div>
                   </div>
                 </article>
@@ -2012,7 +1877,9 @@ export default function HomePage() {
                 </button>
               </div>
               <span className="projects-count">
-                {filteredProjects.length} selected case studies{activeProjectScope === "work" ? " · newest to oldest" : ""}
+                {activeProjectScope === "personal"
+                  ? `${filteredProjects.length} live Vercel web apps`
+                  : `${filteredProjects.length} selected case studies${activeProjectScope === "work" ? " · newest to oldest" : ""}`}
               </span>
             </div>
 
@@ -2081,8 +1948,13 @@ export default function HomePage() {
                     </div>
 
                     {project.href ? (
-                      <a className="project-card-link" href={project.href}>
-                        Open personal lab <ArrowIcon />
+                      <a
+                        className="project-card-link"
+                        href={project.href}
+                        target={project.external ? "_blank" : undefined}
+                        rel={project.external ? "noopener noreferrer" : undefined}
+                      >
+                        {project.ctaLabel ?? "Open live app"} <ArrowIcon />
                       </a>
                     ) : null}
                   </div>
@@ -2199,126 +2071,70 @@ export default function HomePage() {
           {/* ========================================================= */}
           {/* CERTIFICATIONS */}
           {/* ========================================================= */}
-          <motion.section ref={certSectionRef} className="section-block" id="certifications" {...reveal}>
+          <motion.section className="section-block" id="certifications" {...reveal}>
             <div className="section-intro">
               <div>
                 <div className="dashboard-pill"><span>CERTIFICATIONS // CONTINUOUS LEARNING</span></div>
-                <h2>Building skills. Continuing to grow.</h2>
+                <h2>Certifications</h2>
               </div>
-              <p className="section-summary">{certifications.length} credentials so far, plus ongoing learning as a Data Engineering Pilipinas member and DataCamp Scholar. I’m using that opportunity to strengthen my data analytics skills and prepare for broader data roles.</p>
+              <p className="section-summary">
+                {certifications.length} credentials in data analytics — each verifiable at its source.
+              </p>
             </div>
-            <div className="certifications-toolbar">
-              <div className="certifications-counter" aria-live="polite">
-                <span className="telemetry-dot" aria-hidden="true" />
-                <span>CREDENTIAL</span>
-                <strong>{String(activeCertIndex + 1).padStart(2, "0")} / {String(certifications.length).padStart(2, "0")}</strong>
-              </div>
-              <div className="certifications-nav">
-                <button
-                  type="button"
-                  className="certifications-nav__btn"
-                  aria-label={certPausedByUser ? "Resume certificate auto-scroll" : "Pause certificate auto-scroll"}
-                  aria-pressed={certPausedByUser}
-                  onClick={() => setCertPausedByUser((prev) => !prev)}
-                >
-                  {certPausedByUser ? <PlayIcon /> : <PauseIcon />}
-                </button>
-                <button
-                  type="button"
-                  className="certifications-nav__btn"
-                  aria-label="Scroll to previous certificate"
-                  disabled={!canScrollCertPrev}
-                  onClick={() => scrollCertificates(-1)}
-                >
-                  <ChevronLeftIcon />
-                </button>
-                <button
-                  type="button"
-                  className="certifications-nav__btn"
-                  aria-label="Scroll to next certificate"
-                  disabled={!canScrollCertNext}
-                  onClick={() => scrollCertificates(1)}
-                >
-                  <ChevronRightIcon />
-                </button>
-              </div>
-            </div>
-            <div
-              className={[
-                "certifications-rail",
-                canScrollCertPrev ? "is-fade-left" : "",
-                canScrollCertNext ? "is-fade-right" : "",
-              ].filter(Boolean).join(" ")}
-              onMouseEnter={() => {
-                certInteractingRef.current = true;
-              }}
-              onMouseLeave={() => {
-                certInteractingRef.current = false;
-              }}
-              onFocusCapture={() => {
-                certInteractingRef.current = true;
-              }}
-              onBlurCapture={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                  certInteractingRef.current = false;
-                }
-              }}
-              onTouchStart={() => {
-                certInteractingRef.current = true;
-              }}
-              onTouchEnd={() => {
-                certInteractingRef.current = false;
-                certResumeAtRef.current = Date.now() + 2000;
-              }}
-            >
-              <div
-                ref={certTrackRef}
-                className="certifications-track"
-                role="region"
-                aria-label="Certifications carousel"
-                tabIndex={0}
-                onScroll={updateCertScrollState}
-                onWheel={() => {
-                  certResumeAtRef.current = Date.now() + 2000;
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "ArrowLeft") {
-                    event.preventDefault();
-                    scrollCertificates(-1);
-                  } else if (event.key === "ArrowRight") {
-                    event.preventDefault();
-                    scrollCertificates(1);
-                  }
-                }}
-              >
-                {loopedCertifications.map((certificate, idx) => {
-                  const isClone = idx >= certifications.length;
-                  return (
-                    <article
-                      className="panel certification-card"
-                      key={isClone ? `${certificate.slug}-clone` : certificate.slug}
-                      aria-hidden={isClone || undefined}
-                    >
-                      <button
-                        type="button"
-                        className="certification-preview"
-                        tabIndex={isClone ? -1 : undefined}
-                        aria-label={isClone ? undefined : `View ${certificate.title} credential`}
-                        onClick={() => setTimelinePreview({ title: certificate.title, label: certificate.issuer, image: certificate.image, credentialId: certificate.credentialId, credentialUrl: certificate.credentialUrl })}
-                      >
-                        <SkeletonImage src={certificate.image} alt={isClone ? "" : `${certificate.issuer} — ${certificate.title}`} fill sizes="(max-width: 520px) 86vw, (max-width: 880px) 78vw, 380px" />
-                        <span className="certification-preview__hint">View credential <ArrowIcon /></span>
-                      </button>
-                      <div className="certification-card__copy">
-                        <p className="small-label">{certificate.issuer}</p>
-                        <h3>{certificate.title}</h3>
-                        <p>{certificate.detail}</p>
-                        <span className="chip">{certificate.format}</span>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+            <div className="cert-groups">
+              {certificationGroups.map((group) => (
+                <div className="cert-group" key={group.category}>
+                  <h3 className="cert-group__label">{group.category}</h3>
+                  <div className="cert-grid">
+                    {group.items.map((certificate) => {
+                      const issuerKey = getIssuerMarkKey(certificate.issuer);
+                      const openPreview = () =>
+                        setTimelinePreview({
+                          title: certificate.title,
+                          label: certificate.issuer,
+                          image: certificate.image,
+                          credentialId: certificate.credentialId,
+                          credentialUrl: certificate.credentialUrl,
+                        });
+                      return (
+                        <article className="cert-tile" data-issuer={issuerKey} key={certificate.slug}>
+                          <button
+                            type="button"
+                            className="cert-tile__trigger"
+                            aria-label={`Preview ${certificate.title} credential`}
+                            onClick={openPreview}
+                          >
+                            <span className="cert-tile__mark" aria-hidden="true">
+                              <IssuerMarkIcon issuer={certificate.issuer} />
+                            </span>
+                            <span className="cert-tile__title">{certificate.title}</span>
+                            <span className="cert-tile__issuer">{certificate.issuer}</span>
+                          </button>
+                          {certificate.credentialUrl ? (
+                            <a
+                              className="cert-tile__verify"
+                              href={certificate.credentialUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Verify ${certificate.title} on ${certificate.issuer}`}
+                            >
+                              &lsaquo; VERIFY &rsaquo;
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              className="cert-tile__verify"
+                              onClick={openPreview}
+                            >
+                              &lsaquo; PREVIEW &rsaquo;
+                            </button>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
             <div className="panel certifications-learning">
               <div className="certifications-learning__logo">
@@ -2514,7 +2330,7 @@ export default function HomePage() {
                       onClick={() => void sendChatMessage(question)}
                     >
                       <svg className="chip-prompt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-                      <span>{["Team value", "Automation", "Current role", "Core skills", "Projects", "Bop AI origin"][index]}</span>
+                      <span>{["Team value", "Automation", "Target roles", "Core skills", "Projects", "Bop AI origin"][index]}</span>
                     </button>
                   ))}
                 </div>
@@ -2583,7 +2399,7 @@ export default function HomePage() {
                     <span>Preview Resume</span>
                     <ArrowIcon />
                   </button>
-                  <a className="button button--ghost button--small" href="/assets/resume.pdf" download>
+                  <a className="button button--ghost button--small" href="/assets/resume.pdf" download="Mar_Kevin_Alcantara_Resume.pdf">
                     <span>Download PDF</span>
                     <ArrowIcon />
                   </a>
@@ -2790,7 +2606,7 @@ export default function HomePage() {
                     <span>Open in Tab</span>
                     <ArrowIcon />
                   </a>
-                  <a className="ui-btn ui-btn--default ui-btn--sm" href="/assets/resume.pdf" download>
+                  <a className="ui-btn ui-btn--default ui-btn--sm" href="/assets/resume.pdf" download="Mar_Kevin_Alcantara_Resume.pdf">
                     <span>Download PDF</span>
                     <ArrowIcon />
                   </a>
@@ -2836,7 +2652,7 @@ function FooterLink({ href, label, value, icon }: ContactItem) {
       rel={isExternal ? "noreferrer" : undefined}
     >
       <div className="footer-link__channel">
-        <span className="footer-link__icon" aria-hidden="true">
+        <span className="footer-link__icon" data-channel={icon} aria-hidden="true">
           <ContactChannelIcon type={icon} />
         </span>
         <span className="footer-link__label">{label}</span>
@@ -2935,7 +2751,7 @@ function TechIcon({ name }: { name: string }) {
   // Python
   if (norm.includes("python")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="python">
         <path d="M12 2C8.5 2 6.5 3.2 6.5 5.5V8h5.5v1.8H4.5C2.5 9.8 1 11.2 1 14.2s1.5 4.3 3.5 4.3H6v-2.2c0-1.8 1.4-3.2 3.2-3.2h5.6c1.5 0 2.7-1.2 2.7-2.7V5.5C17.5 3.2 15.5 2 12 2Zm-2.2 2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z" />
         <path d="M12 22c3.5 0 5.5-1.2 5.5-3.5V16h-5.5v-1.8h7.5c2 0 3.5-1.4 3.5-4.4s-1.5-4.3-3.5-4.3H18v2.2c0 1.8-1.4 3.2-3.2 3.2H9.2c-1.5 0-2.7 1.2-2.7 2.7v4.9c0 2.3 2 3.5 5.5 3.5Zm2.2-2a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Z" />
       </svg>
@@ -2945,7 +2761,7 @@ function TechIcon({ name }: { name: string }) {
   // SQL / Databases (MySQL, MS SQL, MariaDB, SQLite, DBeaver)
   if (norm.includes("sql") || norm.includes("mariadb") || norm.includes("sqlite") || norm.includes("dbeaver")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="sql">
         <ellipse cx="12" cy="5" rx="9" ry="3" />
         <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
         <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
@@ -2956,7 +2772,7 @@ function TechIcon({ name }: { name: string }) {
   // Power BI / KPI Dashboards / Business Intelligence / Power Apps
   if (norm.includes("power bi") || norm.includes("kpi") || norm.includes("power apps")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="powerbi">
         <rect x="3.5" y="13" width="4" height="7" rx="1" />
         <rect x="10" y="8" width="4" height="12" rx="1" />
         <rect x="16.5" y="4" width="4" height="16" rx="1" />
@@ -2967,7 +2783,7 @@ function TechIcon({ name }: { name: string }) {
   // Tableau
   if (norm.includes("tableau")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="tableau">
         <path d="M12 2v20M2 12h20M6.5 6.5l11 11M17.5 6.5l-11 11" />
         <circle cx="12" cy="12" r="2.5" />
       </svg>
@@ -2977,7 +2793,7 @@ function TechIcon({ name }: { name: string }) {
   // Excel / VBA
   if (norm.includes("excel") || norm.includes("vba")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="excel">
         <rect x="3" y="4" width="18" height="16" rx="2.5" />
         <path d="M3 10h18M9 4v16M15 4v16" />
       </svg>
@@ -2987,7 +2803,7 @@ function TechIcon({ name }: { name: string }) {
   // Pipelines / ETL / Data Extraction / Data Cleaning / Normalization
   if (norm.includes("etl") || norm.includes("pipeline") || norm.includes("extraction") || norm.includes("cleaning") || norm.includes("normalization")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="etl">
         <path d="M4 6h4l4 6h8" />
         <circle cx="4" cy="6" r="2" />
         <circle cx="20" cy="12" r="2" />
@@ -3000,7 +2816,7 @@ function TechIcon({ name }: { name: string }) {
   // R programming
   if (norm === "r") {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="sql">
         <path d="M6 4h7.5a4.5 4.5 0 0 1 0 9H6V4Z" />
         <path d="M12 13l6 7M6 13h5.5" />
       </svg>
@@ -3010,7 +2826,7 @@ function TechIcon({ name }: { name: string }) {
   // XGBoost / Machine Learning / Forecasting
   if (norm.includes("xgboost") || norm.includes("ml") || norm.includes("predictive")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="ml">
         <rect x="9" y="3" width="6" height="4" rx="1" />
         <rect x="3" y="15" width="5" height="4" rx="1" />
         <rect x="10" y="15" width="5" height="4" rx="1" />
@@ -3020,10 +2836,10 @@ function TechIcon({ name }: { name: string }) {
     );
   }
 
-  // TensorFlow / Deep Learning
-  if (norm.includes("tensorflow") || norm.includes("deep learning")) {
+  // TensorFlow / Deep Learning / AI & LLMs
+  if (norm.includes("tensorflow") || norm.includes("deep learning") || norm.includes("ai") || norm.includes("llm")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="ai">
         <circle cx="6" cy="6" r="2" />
         <circle cx="18" cy="6" r="2" />
         <circle cx="6" cy="18" r="2" />
@@ -3037,7 +2853,7 @@ function TechIcon({ name }: { name: string }) {
   // Computer Vision / YOLO / OpenCV
   if (norm.includes("yolo") || norm.includes("opencv") || norm.includes("vision")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="vision">
         <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
         <circle cx="12" cy="12" r="3.5" />
       </svg>
@@ -3047,7 +2863,7 @@ function TechIcon({ name }: { name: string }) {
   // Docker
   if (norm.includes("docker")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="docker">
         <rect x="4" y="8" width="3.5" height="3" rx="0.5" />
         <rect x="8.5" y="8" width="3.5" height="3" rx="0.5" />
         <rect x="13" y="8" width="3.5" height="3" rx="0.5" />
@@ -3060,7 +2876,7 @@ function TechIcon({ name }: { name: string }) {
   // Git / GitHub
   if (norm.includes("git")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="git">
         <circle cx="6" cy="6" r="2.5" />
         <circle cx="6" cy="18" r="2.5" />
         <circle cx="18" cy="10" r="2.5" />
@@ -3072,7 +2888,7 @@ function TechIcon({ name }: { name: string }) {
   // React
   if (norm.includes("react")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="react">
         <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)" />
         <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(90 12 12)" />
         <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(150 12 12)" />
@@ -3084,17 +2900,17 @@ function TechIcon({ name }: { name: string }) {
   // Next.js
   if (norm.includes("next")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="nextjs">
         <circle cx="12" cy="12" r="9.5" />
         <path d="M8.5 16.5V7.5l9 10.5M16 7.5v4" />
       </svg>
     );
   }
 
-  // JavaScript / HTML / CSS / Code
-  if (norm.includes("javascript") || norm.includes("html") || norm.includes("css") || norm.includes("script")) {
+  // JavaScript / HTML / CSS / Code / Web Apps
+  if (norm.includes("javascript") || norm.includes("html") || norm.includes("css") || norm.includes("script") || norm.includes("web app")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="web">
         <polyline points="16 18 22 12 16 6" />
         <polyline points="8 6 2 12 8 18" />
       </svg>
@@ -3104,7 +2920,7 @@ function TechIcon({ name }: { name: string }) {
   // REST APIs
   if (norm.includes("api")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="api">
         <rect x="3" y="5" width="18" height="6" rx="2" />
         <rect x="3" y="13" width="18" height="6" rx="2" />
         <circle cx="7" cy="8" r="1" />
@@ -3117,7 +2933,7 @@ function TechIcon({ name }: { name: string }) {
   // AI Tools (ChatGPT, Claude, Gemini, Groq, AI-Assisted)
   if (norm.includes("chatgpt") || norm.includes("claude") || norm.includes("gemini") || norm.includes("ai")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="ai">
         <path d="m12 3 2.2 5.5L20 11l-5.8 2.5L12 19l-2.2-5.5L4 11l5.8-2.5L12 3Z" />
       </svg>
     );
@@ -3126,7 +2942,7 @@ function TechIcon({ name }: { name: string }) {
   // Jupyter / Notebooks / Data Storytelling / Prompt Design
   if (norm.includes("jupyter") || norm.includes("storytelling") || norm.includes("prompt")) {
     return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="tech-matrix-icon" data-tech="ml">
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 4.5A2.5 2.5 0 0 1 6.5 7H20v13H6.5A2.5 2.5 0 0 1 4 17.5v-13Z" />
       </svg>
     );
@@ -3223,56 +3039,41 @@ function ArrowIcon() {
   );
 }
 
-function ChevronLeftIcon() {
+function IssuerMarkIcon({ issuer }: { issuer: string }) {
+  const key = getIssuerMarkKey(issuer);
+  if (key === "datacamp") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M4.5 3.2v13.4L19.5 7.9M4.5 3.2 12 7.5v12.3l7.5-4.35"
+          fill="none"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2.3"
+        />
+      </svg>
+    );
+  }
+  if (key === "cisco") {
+    return (
+      <svg viewBox="0 0 37 20" aria-hidden="true">
+        <rect x="1.5" y="8.5" width="2.1" height="4.2" rx="1.05" fill="currentColor" />
+        <rect x="5.5" y="5.4" width="2.1" height="7.3" rx="1.05" fill="currentColor" />
+        <rect x="9.5" y="1.8" width="2.1" height="15.4" rx="1.05" fill="currentColor" />
+        <rect x="13.5" y="5.4" width="2.1" height="7.3" rx="1.05" fill="currentColor" />
+        <rect x="17.5" y="8.5" width="2.1" height="4.2" rx="1.05" fill="currentColor" />
+        <rect x="21.5" y="5.4" width="2.1" height="7.3" rx="1.05" fill="currentColor" />
+        <rect x="25.5" y="1.8" width="2.1" height="15.4" rx="1.05" fill="currentColor" />
+        <rect x="29.5" y="5.4" width="2.1" height="7.3" rx="1.05" fill="currentColor" />
+        <rect x="33.5" y="8.5" width="2.1" height="4.2" rx="1.05" fill="currentColor" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path
-        d="m15 18-6-6 6-6"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.8"
-      />
-    </svg>
-  );
-}
-
-function ChevronRightIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="m9 18 6-6-6-6"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.8"
-      />
-    </svg>
-  );
-}
-
-function PauseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M9 6v12M15 6v12"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.8"
-      />
-    </svg>
-  );
-}
-
-function PlayIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <polygon
-        points="8 6 18 12 8 18 8 6"
+        d="M12 3.5 5.5 6.5v5.2c0 4.2 2.8 7.9 6.5 9.3 3.7-1.4 6.5-5.1 6.5-9.3V6.5L12 3.5Zm-2.5 8.8 1.7 1.7 3.5-3.7"
         fill="none"
         stroke="currentColor"
         strokeLinecap="round"

@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+npm run sync:resume
+
+if [ -n "$(git status --porcelain -- public/assets/resume.pdf public/assets/images/resume-preview.png)" ]; then
+  echo ""
+  echo "Push blocked: D:\\Job Related\\Resume\\Mar_Kevin_Alcantara_Resume.pdf had newer changes that were just synced to public/assets/resume.pdf."
+  echo "Commit the updated resume first so Vercel receives the latest PDF:"
+  echo "  git add public/assets/resume.pdf public/assets/images/resume-preview.png && git commit -m \"chore(resume): sync Mar_Kevin_Alcantara_Resume.pdf\" && git push"
+  exit 1
+fi

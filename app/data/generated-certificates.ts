@@ -3,6 +3,7 @@ export type CertificationItem = {
   slug: string;
   title: string;
   issuer: string;
+  category: string;
   image: string;
   detail: string;
   format: string;
@@ -16,6 +17,7 @@ export const certifications: CertificationItem[] = [
     "slug": "introduction-to-sql",
     "title": "Introduction to SQL",
     "issuer": "DataCamp",
+    "category": "Data Analytics",
     "image": "/assets/images/certifications/introduction-to-sql.jpg",
     "detail": "2 hours — Completed Nov 24, 2026",
     "format": "Statement of accomplishment",
@@ -27,6 +29,7 @@ export const certifications: CertificationItem[] = [
     "slug": "data-visualization-in-excel",
     "title": "Data Visualization in Excel",
     "issuer": "DataCamp",
+    "category": "Data Analytics",
     "image": "/assets/images/certifications/data-visualization-in-excel.jpg",
     "detail": "3 hours — Completed Nov 21, 2026",
     "format": "Statement of accomplishment",
@@ -38,6 +41,7 @@ export const certifications: CertificationItem[] = [
     "slug": "data-preparation-in-excel",
     "title": "Data Preparation in Excel",
     "issuer": "DataCamp",
+    "category": "Data Analytics",
     "image": "/assets/images/certifications/data-preparation-in-excel.jpg",
     "detail": "3 hours — Completed Sep 14, 2026",
     "format": "Statement of accomplishment",
@@ -49,6 +53,7 @@ export const certifications: CertificationItem[] = [
     "slug": "introduction-to-excel",
     "title": "Introduction to Excel",
     "issuer": "DataCamp",
+    "category": "Data Analytics",
     "image": "/assets/images/certifications/introduction-to-excel.jpg",
     "detail": "4 hours — Completed Jun 27, 2026",
     "format": "Statement of accomplishment",
@@ -60,6 +65,7 @@ export const certifications: CertificationItem[] = [
     "slug": "python-essentials-1",
     "title": "Python Essentials 1",
     "issuer": "Cisco Networking Academy",
+    "category": "Data Analytics",
     "image": "/assets/images/certifications/python-essentials-1.png",
     "detail": "Python foundations — Completed May 31, 2026",
     "format": "Course badge",
@@ -71,6 +77,7 @@ export const certifications: CertificationItem[] = [
     "slug": "data-analytics-essentials",
     "title": "Data Analytics Essentials",
     "issuer": "Cisco Networking Academy",
+    "category": "Data Analytics",
     "image": "/assets/images/certifications/data-analytics-essentials.png",
     "detail": "Data analytics foundations — Completed May 22, 2026",
     "format": "Course badge",

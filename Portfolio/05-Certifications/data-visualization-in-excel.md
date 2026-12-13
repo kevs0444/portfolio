@@ -2,6 +2,7 @@
 type: certification
 title: "Data Visualization in Excel"
 issuer: "DataCamp"
+category: "Data Analytics"
 completed: "2026-11-21"
 format: "Statement of accomplishment"
 detail: "3 hours — Completed Nov 21, 2026"

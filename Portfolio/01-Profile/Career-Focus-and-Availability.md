@@ -7,12 +7,13 @@ bop_order: 20
 # Career Focus and Availability
 
 Career Focus:
-- Data Analyst and Computer Engineering graduate with hands-on internship experience across e-commerce, energy, and manufacturing.
-- Offers practical support in data cleaning and validation, SQL analysis, Python automation, ETL workflows, recurring reporting, Power BI dashboards, forecasting, and stakeholder-ready insights.
+- Primary role: Data Analyst (Computer Engineering graduate) with hands-on internship experience across e-commerce, energy, and manufacturing.
+- Core analytics strengths: data cleaning and validation, SQL analysis, Python scripting, ETL workflows, recurring reporting, Power BI dashboards, forecasting, and stakeholder-ready insights.
+- Additional capabilities in automation, AI, and software development: builds internal ETL web apps, ML forecasting workflows, and practical AI-assisted tools to help data teams move faster.
 - Adaptable, curious, eager to learn, and actively strengthening modern analytics, automation, and data engineering skills.
 
 Availability:
-- Open to data analyst, analytics, BI reporting, data automation, junior data science, and data-focused collaboration opportunities.
-- Ready to contribute through accurate reporting, reliable data preparation, workflow automation, useful dashboards, clear communication, and a strong willingness to learn from the team.
+- Wrapping up his final Data Analyst internship (Jul 2026 – Dec 2026) and actively seeking full-time Data Analyst, BI Reporting, Data Automation, Analytics Engineering, or Junior Data Science roles.
+- Ready to contribute from day one through accurate reporting, reliable data preparation, workflow automation, useful dashboards, clear communication, and a strong willingness to learn from the team.
 
 Related: [[00-Home]] | [[Identity-and-Contact]] | [[Experience-MOC]]

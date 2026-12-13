@@ -2,6 +2,7 @@
 type: certification
 title: "Introduction to SQL"
 issuer: "DataCamp"
+category: "Data Analytics"
 completed: "2026-11-24"
 format: "Statement of accomplishment"
 detail: "2 hours — Completed Nov 24, 2026"

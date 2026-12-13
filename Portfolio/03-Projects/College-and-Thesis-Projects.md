@@ -24,8 +24,8 @@ College Projects / Thesis Project:
 Project accuracy and links:
 - Use only the tools documented for each project; general skills are not evidence that a tool was used on a specific project.
 - The LUXASIA web application's framework is not specified. The FOVB Python REST API framework is not specified. Do not guess Flask, FastAPI, or Next.js for either.
-- The portfolio contains project screenshots and descriptions. Public live demos and source repositories are not confirmed for every project; do not promise them.
-- The supplied portfolio URL and contact URLs above are the only verified destinations. Do not invent individual project links.
+- The portfolio contains project screenshots and descriptions. Public live demos and source repositories are not confirmed for every project; do not promise or invent links for undocumented projects.
+- The supplied portfolio URL, contact URLs, and the verified live Vercel web app URLs explicitly documented in Personal-Practice-Labs (`https://financial-app-ph.vercel.app`, `https://pa-hire-po.vercel.app`, and `https://tinigstudio.vercel.app`) are the only verified destinations. Do not invent individual project links beyond those.
 - Current role and availability reflect this saved portfolio, not a live employment feed. Do not infer new jobs, dates, or updates from the passage of time.
 
 Related: [[Projects-MOC]] | [[Education]] | [[00-Home]]

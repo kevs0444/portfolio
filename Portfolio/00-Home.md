@@ -12,12 +12,12 @@ Welcome to the central Map of Content (MOC) for the **Mar Kevin P. Alcantara** p
 
 ### 01. Profile & Education
 - [[Identity-and-Contact]] — Name, Bop nickname story, phone, email, location, and verified URLs
-- [[Career-Focus-and-Availability]] — Core data analytics positioning, offer, and target roles
+- [[Career-Focus-and-Availability]] — Data Analyst positioning (plus automation, AI & software dev), active full-time job search, and target roles
 - [[Education]] — BS in Computer Engineering (RTU Pasig, 2022–2026, GWA 1.71)
 
 ### 02. Experience
 - [[Experience-MOC]] — Timeline overview & 3D Metro Manila corridor map context
-- [[Luxasia-Leap-Commerce]] — Current Data Analyst Intern (Jul 2026 – Present)
+- [[Luxasia-Leap-Commerce]] — Data Analyst Intern (Jul 2026 – Dec 2026)
 - [[Phoenix-Petroleum]] — Data Science Intern (Jun 2026 – Jul 2026)
 - [[Denso-Ten-Solutions]] — Data Analyst Intern (Feb 2026 – Apr 2026)
 

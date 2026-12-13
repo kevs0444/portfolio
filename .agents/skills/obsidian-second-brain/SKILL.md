@@ -20,6 +20,8 @@ Notes inside `Portfolio/` are compiled into `app/data/generated-knowledge.ts` by
 - `bop_ai: true` — Includes the note in Bop AI's prompt knowledge base.
 - `bop_order: <number>` — Controls deterministic ordering in the compiled prompt.
 - `auto_synced: true` — Marks notes managed by `scripts/sync-certificates.mjs` under `Portfolio/05-Certifications/` (do not hand-edit; use `app/data/certificates.overrides.json` for overrides).
+- **BM25 Retrieval Hygiene:** Keep employer names (e.g., `LUXASIA`, `Phoenix`, `Denso Ten`) scoped to `02-Experience/` and `03-Projects/` rather than repeating them in `01-Profile/` notes, so `app/lib/vault-retrieval.ts` preserves experience-first ranking (`Experience & Projects`) and `tests/groq.test.cjs` stays green.
+- **Primary Positioning:** Always keep **Data Analyst** as Mar Kevin's main job title (sidebar subtitle, page `<title>`, profile lead), positioning **automation, AI, and software development** as secondary capabilities that amplify his analytics work.
 
 ## 3. Triage `Portfolio/06-Inbox/`
 When asked to process the inbox:

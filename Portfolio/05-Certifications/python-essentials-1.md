@@ -2,6 +2,7 @@
 type: certification
 title: "Python Essentials 1"
 issuer: "Cisco Networking Academy"
+category: "Data Analytics"
 completed: "2026-05-31"
 format: "Course badge"
 detail: "Python foundations — Completed May 31, 2026"

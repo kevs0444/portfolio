@@ -19,4 +19,4 @@ export const siteUrl = resolveSiteUrl();
 export const siteName = "Mar Kevin Alcantara Portfolio";
 
 export const siteDescription =
-  "Data analyst and computer engineering graduate portfolio featuring SQL, Python, Power BI, reporting automation, ETL, forecasting, and applied analytics projects.";
+  "Data Analyst and Computer Engineering graduate with automation, AI, and software development skills — featuring SQL, Python, Power BI, ETL automation, ML forecasting, and internal web/AI tools.";

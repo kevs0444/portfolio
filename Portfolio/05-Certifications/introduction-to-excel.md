@@ -2,6 +2,7 @@
 type: certification
 title: "Introduction to Excel"
 issuer: "DataCamp"
+category: "Data Analytics"
 completed: "2026-06-27"
 format: "Statement of accomplishment"
 detail: "4 hours — Completed Jun 27, 2026"

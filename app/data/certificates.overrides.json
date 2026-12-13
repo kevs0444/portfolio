@@ -3,14 +3,19 @@
     "intoduction-to-excel": "introduction-to-excel"
   },
   "certificates": {
+    "introduction-to-sql": {
+      "category": "Data Analytics"
+    },
     "data-visualization-in-excel": {
       "title": "Data Visualization in Excel",
       "issuer": "DataCamp",
+      "category": "Data Analytics",
       "format": "Statement of accomplishment"
     },
     "data-preparation-in-excel": {
       "title": "Data Preparation in Excel",
       "issuer": "DataCamp",
+      "category": "Data Analytics",
       "detail": "3 hours — Completed Sep 14, 2026",
       "completedDate": "2026-09-14",
       "format": "Statement of accomplishment",
@@ -20,6 +25,7 @@
     "introduction-to-excel": {
       "title": "Introduction to Excel",
       "issuer": "DataCamp",
+      "category": "Data Analytics",
       "detail": "4 hours — Completed Jun 27, 2026",
       "completedDate": "2026-06-27",
       "format": "Statement of accomplishment",
@@ -29,6 +35,7 @@
     "python-essentials-1": {
       "title": "Python Essentials 1",
       "issuer": "Cisco Networking Academy",
+      "category": "Data Analytics",
       "detail": "Python foundations — Completed May 31, 2026",
       "completedDate": "2026-05-31",
       "format": "Course badge",
@@ -38,6 +45,7 @@
     "data-analytics-essentials": {
       "title": "Data Analytics Essentials",
       "issuer": "Cisco Networking Academy",
+      "category": "Data Analytics",
       "detail": "Data analytics foundations — Completed May 22, 2026",
       "completedDate": "2026-05-22",
       "format": "Course badge",

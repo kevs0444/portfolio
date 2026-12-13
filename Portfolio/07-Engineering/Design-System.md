@@ -7,9 +7,11 @@ bop_ai: false
 
 - **Strict Aesthetic:** Bespoke **Data Analytics & Engineering Dashboard** visual language (dense, purposeful typography, telemetry dots, terminal aesthetic, and structured consoles).
 - **Zero Emojis / Memojis:** Never use emojis or Memoji-style graphics in UI buttons, chips, tags, labels, navigation, or placeholders.
-- **Minimalist Vector SVGs Only:** Use `1.8px` stroke width, uniform bounding boxes, and monochromatic `currentColor` styling.
+- **Minimalist Vector SVGs Only:** Use `1.8px` stroke width and uniform bounding boxes. Keep sidebar and KPI UI chrome monochromatic at rest (tinting on hover), and use clean, restrained brand colors on Tech Stack (`data-tech`), Certification provider marks (`data-issuer`), and Contact channel (`data-channel`) icons on neutral card surfaces.
+- **Natural Color & Restrained Signal Palette:** Keep photography and logos in natural color by default (no global `img { filter: grayscale(...) }` override). Keep 95% of surfaces, borders, and primary CTAs crisp editorial monochrome (no cyan/purple AI-slop gradients or neon glows); reserve emerald (`--accent-emerald`) for live status dots and efficiency/impact pills, and refined cobalt (`--accent`) for subtle telemetry tags, meters, and hover states.
 - **Media Optimization (Vercel Free Tier):** Always use `preload="none"` on `<video>` tags, static poster frames, and `muted playsInline`.
-- **Certifications Rail:** Horizontal snap-scroll rail with `Prev`/`Next` SVG chevrons, subtle edge fade, and tabular-nums counter (`01 / 06`).
+- **Desktop Layout Scale (`>=881px`):** Root font scale `83.5%` (`16px` preserved on `<=880px`), `200px` desktop sidebar (`76px` collapsed), and a `920px` centered `.page-content` column across `/`, `/personal`, and `/gear`.
+- **Certifications Grid:** Domain-grouped 4-column tilted-card grid (`cert-groups`, `cert-grid`, `cert-tile`) with subtle alternating rotation (flat on `<=520px` and `prefers-reduced-motion` using `:nth-child(n)` specificity), faithful official provider vector marks (e.g., DataCamp isometric `dc`, Cisco 9-bar bridge), card click opening the Certificate Preview `Dialog` modal, and a sibling `‹ VERIFY ›` link opening the source verification URL. Always keep inner padding (`~0.6rem`) inside circular `border-radius: 50%; overflow: hidden` logo badges so emblem text is never clipped; the Data Engineering Pilipinas / DataCamp Scholar card stays below the grid.
 
 ## Layout & Class Contracts (`app/page.tsx` ↔ `app/globals.css`)
 - **Navigation (`880px` breakpoint):** Desktop keeps the sticky pill nav; mobile uses a burger toggle + slide-in drawer (`mobileMenuOpen` state, `.burger-toggle`, `.mobile-drawer`, `.mobile-drawer__panel`, `.mobile-drawer__links`, `.mobile-drawer__actions`).

@@ -2,6 +2,7 @@
 type: certification
 title: "Data Preparation in Excel"
 issuer: "DataCamp"
+category: "Data Analytics"
 completed: "2026-09-14"
 format: "Statement of accomplishment"
 detail: "3 hours — Completed Sep 14, 2026"

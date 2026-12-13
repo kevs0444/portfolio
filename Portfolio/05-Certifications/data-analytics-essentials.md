@@ -2,6 +2,7 @@
 type: certification
 title: "Data Analytics Essentials"
 issuer: "Cisco Networking Academy"
+category: "Data Analytics"
 completed: "2026-05-22"
 format: "Course badge"
 detail: "Data analytics foundations — Completed May 22, 2026"
